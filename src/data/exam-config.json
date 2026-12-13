@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "config_version": "skd-2026-v1",
+  "verification_status": "provisional — KepmenPANRB No. 674/2026 verified against JDIH MENPAN PDF (110 soal, 100 menit, TWK 65 / TIU 80 / TKP 166, subkategori resmi); Surat BKN 7758 direct PDF remains provisional/unverified",
+  "regulation": {
+    "name": "KepmenPANRB No. 674/2026",
+    "link": "https://jdih.menpan.go.id/dokumen-hukum/jenis?jenis=keputusan%20menteri",
+    "verified_date": "2026-12-11",
+    "framework": "PermenPANRB No. 18/2026"
+  },
+  "exam": {
+    "total_questions": 110,
+    "duration_minutes": 100
+  },
+  "subtests": [
+    {
+      "code": "TWK",
+      "count": 30,
+      "duration_minutes": 27,
+      "passing_grade": 65,
+      "max_score": 150
+    },
+    {
+      "code": "TIU",
+      "count": 35,
+      "duration_minutes": 32,
+      "passing_grade": 80,
+      "max_score": 175
+    },
+    {
+      "code": "TKP",
+      "count": 45,
+      "duration_minutes": 41,
+      "passing_grade": 166,
+      "max_score": 225
+    }
+  ],
+  "scoring": {
+    "twk_tiu": {
+      "correct": 5,
+      "wrong": 0,
+      "blank": 0
+    },
+    "tkp": {
+      "weights": [1, 2, 3, 4, 5],
+      "blank": 0
+    },
+    "max_total": 550,
+    "cumulative_311_is_not_a_general_gate": true,
+    "special_tracks": {
+      "cum_laude_diaspora": {
+        "cumulative_min": 311,
+        "tiu_min": 85
+      },
+      "disabilitas_papua": {
+        "cumulative_min": 286,
+        "tiu_min": 60
+      }
+    }
+  },
+  "mastery_bands": [
+    {
+      "label": "Sangat lemah",
+      "min": 0,
+      "max": 39
+    },
+    {
+      "label": "Belum dikuasai",
+      "min": 40,
+      "max": 59
+    },
+    {
+      "label": "Cukup",
+      "min": 60,
+      "max": 74
+    },
+    {
+      "label": "Baik",
+      "min": 75,
+      "max": 89
+    },
+    {
+      "label": "Sangat baik",
+      "min": 90,
+      "max": 100
+    }
+  ],
+  "min_sample_size": {
+    "per_subcategory": 10,
+    "per_category": 20
+  },
+  "modes": {
+    "learning": true,
+    "exam": true
+  }
+}

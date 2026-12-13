@@ -1,0 +1,453 @@
+{
+  "schema_version": 2,
+  "pack_id": "kisilatih-m3-ui-technical-fixture-v1",
+  "pack_version": 1,
+  "title": "Fixture Uji Teknis Antarmuka M3 (6 Soal Uji Fungsional — Bukan Paket Belajar v0.1)",
+  "config_version": "skd-2026-v1",
+  "scope": "drill",
+  "exported_at": "2026-12-10T00:00:00Z",
+  "questions": [
+    {
+      "schema_version": 2,
+      "id": "SKD-FIXTURE-TWK-01",
+      "version": 1,
+      "category": "TWK",
+      "subcategory": "nasionalisme",
+      "difficulty": 2,
+      "status": "released",
+      "bank": ["learning", "exam"],
+      "question": "[Fixture Uji UI M3] Berdasarkan Pasal 1 ayat (2) Undang-Undang Dasar Negara Republik Indonesia Tahun 1945 setelah perubahan, kedaulatan berada di tangan rakyat dan dilaksanakan menurut...",
+      "question_math": null,
+      "table": null,
+      "figure": null,
+      "options": [
+        { "option_id": "A", "text": "Ketetapan Majelis Permusyawaratan Rakyat sebagai pemegang kekuasaan tertinggi negara", "image_svg": null },
+        { "option_id": "B", "text": "Undang-Undang Dasar Negara Republik Indonesia sebagai hukum dasar tertulis", "image_svg": null },
+        { "option_id": "C", "text": "Keputusan Presiden Republik Indonesia selaku kepala negara dan pemerintahan", "image_svg": null },
+        { "option_id": "D", "text": "Kesepakatan bersama antara lembaga eksekutif dan lembaga legislatif pusat", "image_svg": null },
+        { "option_id": "E", "text": "Peraturan Pemerintah Pengganti Undang-Undang dalam keadaan kegentingan memaksa", "image_svg": null }
+      ],
+      "key": "B",
+      "tkp_weights": null,
+      "explanation": "Pasal 1 ayat (2) UUD NRI Tahun 1945 hasil Perubahan Ketiga menegaskan bahwa kedaulatan berada di tangan rakyat dan dilaksanakan menurut Undang-Undang Dasar.",
+      "explanation_steps": [
+        "Periksa bunyi Pasal 1 ayat (2) UUD NRI Tahun 1945 pasca-amandemen.",
+        "Identifikasi prinsip konstitusionalisme: kedaulatan rakyat dilaksanakan menurut Undang-Undang Dasar (opsi B)."
+      ],
+      "figure_explanation": null,
+      "figure_explanation_spec": null,
+      "tkp_weight_reasons": null,
+      "fast_method": "Pasal 1 ayat (2) UUD 1945 = Kedaulatan di tangan rakyat + dilaksanakan menurut UUD.",
+      "reference": "UUD Negara Republik Indonesia Tahun 1945 Pasal 1 ayat (2)",
+      "is_official_kisi": true,
+      "history": [
+        { "version": 1, "date": "2026-12-10", "change": "created for M3 UI technical fixture", "by": "m3-fixture" }
+      ]
+    },
+    {
+      "schema_version": 2,
+      "id": "SKD-FIXTURE-TIU-01",
+      "version": 1,
+      "category": "TIU",
+      "subcategory": "numerik-perbandingan-kuantitatif",
+      "difficulty": 3,
+      "status": "released",
+      "bank": ["learning", "exam"],
+      "question": "[Fixture Uji UI M3 — Tabel & Matematika] Perhatikan tabel target digitalisasi arsip dan nilai variabel P serta Q berikut untuk menentukan hubungan kuantitatif yang tepat.",
+      "question_math": "Beban Kerja Total = 12 petugas × 20 hari = 240 orang-hari; Target Baru = 15 hari",
+      "table": {
+        "headers": ["Variabel", "Definisi Kuantitatif"],
+        "rows": [
+          ["P", "Jumlah tambahan petugas yang dibutuhkan agar pekerjaan selesai tepat dalam 15 hari"],
+          ["Q", "4 orang petugas"]
+        ]
+      },
+      "figure": null,
+      "options": [
+        { "option_id": "A", "text": "Nilai variabel P lebih besar daripada nilai variabel Q (P > Q)", "image_svg": null },
+        { "option_id": "B", "text": "Nilai variabel P lebih kecil daripada nilai variabel Q (P < Q)", "image_svg": null },
+        { "option_id": "C", "text": "Nilai variabel P sama dengan nilai variabel Q (P = Q)", "image_svg": null },
+        { "option_id": "D", "text": "Nilai dua kali variabel P lebih kecil daripada nilai variabel Q (2P < Q)", "image_svg": null },
+        { "option_id": "E", "text": "Hubungan antara nilai variabel P dan Q tidak dapat ditentukan", "image_svg": null }
+      ],
+      "key": "C",
+      "tkp_weights": null,
+      "explanation": "Total beban pekerjaan adalah 12 × 20 = 240 orang-hari. Untuk menyelesaikan dalam 15 hari diperlukan 240 / 15 = 16 petugas, sehingga tambahan petugas P = 16 - 12 = 4. Karena Q = 4, maka P = Q.",
+      "explanation_steps": [
+        "Hitung total beban kerja: 12 × 20 = 240 orang-hari.",
+        "Hitung total petugas untuk 15 hari: 240 / 15 = 16 petugas.",
+        "Hitung tambahan petugas P = 16 - 12 = 4, sehingga P = Q (opsi C)."
+      ],
+      "figure_explanation": null,
+      "figure_explanation_spec": null,
+      "tkp_weight_reasons": null,
+      "fast_method": "P = 12 × (20 - 15) / 15 = 60 / 15 = 4 = Q.",
+      "reference": "KepmenPANRB No. 674/2026 — TIU Kemampuan Numerik (Perbandingan Kuantitatif)",
+      "is_official_kisi": true,
+      "history": [
+        { "version": 1, "date": "2026-12-10", "change": "created for M3 UI technical fixture", "by": "m3-fixture" }
+      ]
+    },
+    {
+      "schema_version": 2,
+      "id": "SKD-FIXTURE-TIU-02",
+      "version": 1,
+      "category": "TIU",
+      "subcategory": "figural-serial",
+      "difficulty": 3,
+      "status": "released",
+      "bank": ["learning", "exam"],
+      "question": "[Fixture Uji UI M3 — Figural Serial] Perhatikan pola perubahan arah panah dan posisi titik sudut dari panel 1 sampai panel 4, lalu pilih gambar panel ke-5 yang tepat.",
+      "question_math": null,
+      "table": null,
+      "figure": {
+        "type": "svg",
+        "spec": {
+          "layout": "row",
+          "panels": [
+            {
+              "label": "1",
+              "shapes": [
+                { "shape": "arrow", "x": 50, "y": 50, "size": 36, "rotation_deg": 0, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+                { "shape": "dot", "x": 22, "y": 22, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+              ]
+            },
+            {
+              "label": "2",
+              "shapes": [
+                { "shape": "arrow", "x": 50, "y": 50, "size": 36, "rotation_deg": 90, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+                { "shape": "dot", "x": 78, "y": 22, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+              ]
+            },
+            {
+              "label": "3",
+              "shapes": [
+                { "shape": "arrow", "x": 50, "y": 50, "size": 36, "rotation_deg": 180, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+                { "shape": "dot", "x": 78, "y": 78, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+              ]
+            },
+            {
+              "label": "4",
+              "shapes": [
+                { "shape": "arrow", "x": 50, "y": 50, "size": 36, "rotation_deg": 270, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+                { "shape": "dot", "x": 22, "y": 78, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+              ]
+            }
+          ]
+        }
+      },
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Pilihan Visual A",
+          "image_svg": null,
+          "figure_spec": {
+            "shapes": [
+              { "shape": "arrow", "x": 50, "y": 50, "size": 36, "rotation_deg": 0, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+              { "shape": "dot", "x": 22, "y": 22, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+            ]
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Pilihan Visual B",
+          "image_svg": null,
+          "figure_spec": {
+            "shapes": [
+              { "shape": "arrow", "x": 50, "y": 50, "size": 36, "rotation_deg": 90, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+              { "shape": "dot", "x": 22, "y": 22, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+            ]
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Pilihan Visual C",
+          "image_svg": null,
+          "figure_spec": {
+            "shapes": [
+              { "shape": "arrow", "x": 50, "y": 50, "size": 36, "rotation_deg": 0, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+              { "shape": "dot", "x": 78, "y": 22, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+            ]
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Pilihan Visual D",
+          "image_svg": null,
+          "figure_spec": {
+            "shapes": [
+              { "shape": "arrow", "x": 50, "y": 50, "size": 36, "rotation_deg": 180, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+              { "shape": "dot", "x": 78, "y": 78, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+            ]
+          }
+        },
+        {
+          "option_id": "E",
+          "text": "Pilihan Visual E",
+          "image_svg": null,
+          "figure_spec": {
+            "shapes": [
+              { "shape": "arrow", "x": 50, "y": 50, "size": 36, "rotation_deg": 270, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+              { "shape": "dot", "x": 22, "y": 22, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+            ]
+          }
+        }
+      ],
+      "key": "A",
+      "tkp_weights": null,
+      "explanation": "Panah berotasi +90° searah jarum jam setiap langkah dan titik hitam berpindah sudut searah jarum jam. Setelah 4 langkah (360°), panel ke-5 kembali ke posisi panel 1 (opsi A).",
+      "explanation_steps": [
+        "Langkah 1: Panah berputar 0° -> 90° -> 180° -> 270° -> 0° (kembali menghadap atas).",
+        "Langkah 2: Titik sudut berputar searah jarum jam kembali ke sudut kiri-atas (22, 22).",
+        "Langkah 3: Kombinasi panah 0° dan titik kiri-atas sesuai dengan Pilihan Visual A."
+      ],
+      "figure_explanation": "Transformasi periodik 4 langkah: panel ke-5 berimpit dengan konfigurasi panel ke-1.",
+      "figure_explanation_spec": {
+        "layout": "row",
+        "panels": [
+          {
+            "label": "Panel 4 (270°)",
+            "shapes": [
+              { "shape": "arrow", "x": 50, "y": 50, "size": 36, "rotation_deg": 270, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+              { "shape": "dot", "x": 22, "y": 78, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+            ]
+          },
+          {
+            "label": "Rotasi +90°",
+            "shapes": [
+              { "shape": "arrow", "x": 50, "y": 50, "size": 36, "rotation_deg": 0, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 }
+            ]
+          },
+          {
+            "label": "Panel 5 = Opsi A",
+            "shapes": [
+              { "shape": "arrow", "x": 50, "y": 50, "size": 36, "rotation_deg": 0, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+              { "shape": "dot", "x": 22, "y": 22, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+            ]
+          }
+        ]
+      },
+      "tkp_weight_reasons": null,
+      "fast_method": "Siklus 4 arah (90° per langkah) -> gambar ke-5 identik dengan gambar ke-1.",
+      "reference": "KepmenPANRB No. 674/2026 — TIU Kemampuan Figural (Serial)",
+      "is_official_kisi": true,
+      "history": [
+        { "version": 1, "date": "2026-12-10", "change": "created for M3 UI technical fixture", "by": "m3-fixture" }
+      ]
+    },
+    {
+      "schema_version": 2,
+      "id": "SKD-FIXTURE-TIU-03",
+      "version": 1,
+      "category": "TIU",
+      "subcategory": "figural-rotasi-objek",
+      "difficulty": 3,
+      "status": "released",
+      "bank": ["learning", "additional"],
+      "question": "[Fixture Uji UI M3 — Latihan Tambahan Spasial Non-Kisi-Kisi] Tentukan hasil perputaran kaku (rigid rotation) sebesar 90 derajat searah jarum jam pada objek berikut.",
+      "question_math": null,
+      "table": null,
+      "figure": {
+        "type": "svg",
+        "spec": {
+          "layout": "single",
+          "panels": [
+            {
+              "label": "Objek Awal",
+              "shapes": [
+                { "shape": "rect", "x": 50, "y": 50, "width": 52, "height": 52, "fill": "none", "stroke": "#0f172a", "stroke_width": 2 },
+                { "shape": "arrow", "x": 50, "y": 50, "size": 30, "rotation_deg": 0, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+                { "shape": "dot", "x": 32, "y": 32, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+              ]
+            }
+          ]
+        }
+      },
+      "options": [
+        {
+          "option_id": "A",
+          "text": "Pilihan Visual A",
+          "image_svg": null,
+          "figure_spec": {
+            "shapes": [
+              { "shape": "rect", "x": 50, "y": 50, "width": 52, "height": 52, "fill": "none", "stroke": "#0f172a", "stroke_width": 2 },
+              { "shape": "arrow", "x": 50, "y": 50, "size": 30, "rotation_deg": 90, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+              { "shape": "dot", "x": 68, "y": 32, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+            ]
+          }
+        },
+        {
+          "option_id": "B",
+          "text": "Pilihan Visual B",
+          "image_svg": null,
+          "figure_spec": {
+            "shapes": [
+              { "shape": "rect", "x": 50, "y": 50, "width": 52, "height": 52, "fill": "none", "stroke": "#0f172a", "stroke_width": 2 },
+              { "shape": "arrow", "x": 50, "y": 50, "size": 30, "rotation_deg": 90, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+              { "shape": "dot", "x": 68, "y": 68, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+            ]
+          }
+        },
+        {
+          "option_id": "C",
+          "text": "Pilihan Visual C",
+          "image_svg": null,
+          "figure_spec": {
+            "shapes": [
+              { "shape": "rect", "x": 50, "y": 50, "width": 52, "height": 52, "fill": "none", "stroke": "#0f172a", "stroke_width": 2 },
+              { "shape": "arrow", "x": 50, "y": 50, "size": 30, "rotation_deg": 270, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+              { "shape": "dot", "x": 32, "y": 68, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+            ]
+          }
+        },
+        {
+          "option_id": "D",
+          "text": "Pilihan Visual D",
+          "image_svg": null,
+          "figure_spec": {
+            "shapes": [
+              { "shape": "rect", "x": 50, "y": 50, "width": 52, "height": 52, "fill": "none", "stroke": "#0f172a", "stroke_width": 2 },
+              { "shape": "arrow", "x": 50, "y": 50, "size": 30, "rotation_deg": 180, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+              { "shape": "dot", "x": 68, "y": 68, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+            ]
+          }
+        },
+        {
+          "option_id": "E",
+          "text": "Pilihan Visual E",
+          "image_svg": null,
+          "figure_spec": {
+            "shapes": [
+              { "shape": "rect", "x": 50, "y": 50, "width": 52, "height": 52, "fill": "none", "stroke": "#0f172a", "stroke_width": 2 },
+              { "shape": "arrow", "x": 50, "y": 50, "size": 30, "rotation_deg": 90, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+              { "shape": "dot", "x": 32, "y": 32, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+            ]
+          }
+        }
+      ],
+      "key": "A",
+      "tkp_weights": null,
+      "explanation": "Rotasi kaku +90° searah jarum jam memutar panah dari atas (0°) ke kanan (90°) dan memindahkan titik sudut dari kiri-atas (32,32) ke kanan-atas (68,32) sebagaimana pada Pilihan Visual A.",
+      "explanation_steps": [
+        "Putar panah +90° searah jarum jam: menghadap kanan (90°).",
+        "Putar titik sudut kiri-atas (32,32) +90° searah jarum jam: berpindah ke kanan-atas (68,32).",
+        "Cocokkan dengan Pilihan Visual A."
+      ],
+      "figure_explanation": "Soal ini tergolong Additional Practice (is_official_kisi: false) sehingga diisolasi dari simulasi ujian resmi.",
+      "figure_explanation_spec": {
+        "layout": "row",
+        "panels": [
+          {
+            "label": "Awal (0°)",
+            "shapes": [
+              { "shape": "rect", "x": 50, "y": 50, "width": 52, "height": 52, "fill": "none", "stroke": "#0f172a", "stroke_width": 2 },
+              { "shape": "arrow", "x": 50, "y": 50, "size": 30, "rotation_deg": 0, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+              { "shape": "dot", "x": 32, "y": 32, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+            ]
+          },
+          {
+            "label": "Hasil +90° = Opsi A",
+            "shapes": [
+              { "shape": "rect", "x": 50, "y": 50, "width": 52, "height": 52, "fill": "none", "stroke": "#0f172a", "stroke_width": 2 },
+              { "shape": "arrow", "x": 50, "y": 50, "size": 30, "rotation_deg": 90, "fill": "none", "stroke": "#0f172a", "stroke_width": 2.5 },
+              { "shape": "dot", "x": 68, "y": 32, "size": 8, "fill": "#0f172a", "stroke": "#0f172a" }
+            ]
+          }
+        ]
+      },
+      "tkp_weight_reasons": null,
+      "fast_method": "Atas -> Kanan; Kiri-Atas -> Kanan-Atas.",
+      "reference": "Bank Latihan Pengayaan Spasial (Additional Practice — Non-Kisi-Kisi Resmi)",
+      "is_official_kisi": false,
+      "history": [
+        { "version": 1, "date": "2026-12-10", "change": "created for M3 UI technical fixture", "by": "m3-fixture" }
+      ]
+    },
+    {
+      "schema_version": 2,
+      "id": "SKD-FIXTURE-TKP-01",
+      "version": 1,
+      "category": "TKP",
+      "subcategory": "pelayanan-publik",
+      "difficulty": 3,
+      "status": "released",
+      "bank": ["learning", "exam"],
+      "question": "[Fixture Uji UI M3 — TKP Pembobotan 1–5] Saat antrean loket pelayanan sedang padat, seorang warga lansia kesulitan mengisi formulir persyaratan digital di anjungan mandiri. Tindakan Anda adalah...",
+      "question_math": null,
+      "table": null,
+      "figure": null,
+      "options": [
+        { "option_id": "A", "text": "Meminta warga lansia tersebut membaca papan petunjuk pengisian formulir secara mandiri agar petugas dapat fokus menyelesaikan antrean utama", "image_svg": null },
+        { "option_id": "B", "text": "Menghampiri warga lansia dengan ramah dan mengarahkannya kepada petugas pendamping loket prioritas sambil tetap menjaga kelancaran antrean utama", "image_svg": null },
+        { "option_id": "C", "text": "Meminta pengunjung lain yang sedang mengantre di sebelahnya untuk membantu membacakan dan mengisikan seluruh formulir milik lansia tersebut", "image_svg": null },
+        { "option_id": "D", "text": "Menutup loket pelayanan utama selama dua puluh menit penuh untuk mendampingi warga lansia tersebut mengisi formulir dari awal hingga selesai", "image_svg": null },
+        { "option_id": "E", "text": "Menyarankan warga lansia tersebut pulang terlebih dahulu dan kembali esok hari bersama anggota keluarga yang lebih memahami perangkat digital", "image_svg": null }
+      ],
+      "key": null,
+      "tkp_weights": { "A": 2, "B": 5, "C": 3, "D": 4, "E": 1 },
+      "explanation": "Prinsip Pelayanan Publik menuntut kepekaan terhadap kelompok rentan melalui pemanfaatan jalur/petugas pendamping prioritas tanpa menghentikan layanan bagi antrean utama.",
+      "explanation_steps": [
+        "Kenali kebutuhan khusus pengguna layanan kelompok rentan (lansia).",
+        "Gunakan fasilitas pendamping/loket prioritas agar lansia terbantu dan antrean utama tetap berjalan tertib (opsi B = bobot 5)."
+      ],
+      "figure_explanation": null,
+      "figure_explanation_spec": null,
+      "tkp_weight_reasons": {
+        "A": "Bobot 2: Kurang responsif terhadap kendala aksesibilitas warga lansia.",
+        "B": "Bobot 5: Solutif, empatik, mengoptimalkan fungsi pendamping/loket prioritas, dan menjaga ketertiban antrean utama.",
+        "C": "Bobot 3: Membebankan tugas pelayanan instansi kepada pengunjung lain serta berisiko terhadap privasi data.",
+        "D": "Bobot 4: Empatik membantu langsung, namun menutup loket utama selama 20 menit menghambat pelayanan warga lain.",
+        "E": "Bobot 1: Menolak memberikan bantuan layanan pada hari yang sama."
+      },
+      "fast_method": "Kelompok rentan di layanan publik = Fasilitasi via jalur/pendamping prioritas + Jaga kelancaran antrean utama.",
+      "reference": "KepmenPANRB No. 674/2026 — TKP Pelayanan Publik (Pembobotan Internal KisiLatih)",
+      "is_official_kisi": true,
+      "history": [
+        { "version": 1, "date": "2026-12-10", "change": "created for M3 UI technical fixture", "by": "m3-fixture" }
+      ]
+    },
+    {
+      "schema_version": 2,
+      "id": "SKD-FIXTURE-TKP-02",
+      "version": 1,
+      "category": "TKP",
+      "subcategory": "anti-radikalisme",
+      "difficulty": 3,
+      "status": "released",
+      "bank": ["learning", "exam"],
+      "question": "[Fixture Uji UI M3 — TKP Anti-Radikalisme] Sebagai pengelola fasilitas ruang serbaguna kantor, Anda menerima permintaan sekelompok pegawai untuk mengadakan pertemuan tertutup yang mengecualikan pegawai dari latar belakang tertentu. Sikap Anda adalah...",
+      "question_math": null,
+      "table": null,
+      "figure": null,
+      "options": [
+        { "option_id": "A", "text": "Menjelaskan tata tertib bahwa fasilitas kantor wajib bersifat inklusif dan berwawasan kebangsaan serta berkoordinasi dengan Bagian Umum untuk memastikan kepatuhan", "image_svg": null },
+        { "option_id": "B", "text": "Menolak permohonan peminjaman secara lisan dengan mengingatkan prinsip netralitas ASN tanpa mendokumentasikan atau melaporkan kejadian tersebut kepada atasan", "image_svg": null },
+        { "option_id": "C", "text": "Meminta pemohon membaca sendiri papan pengumuman tata tertib di dinding lobi tanpa memberikan penegasan mengenai larangan kegiatan eksklusif", "image_svg": null },
+        { "option_id": "D", "text": "Membekukan seluruh jadwal peminjaman ruang serbaguna bagi semua unit kerja selama satu bulan penuh untuk menghindari potensi perdebatan", "image_svg": null },
+        { "option_id": "E", "text": "Memberikan izin penggunaan ruang serbaguna secara tertutup di luar jam kerja tanpa sepengetahuan Bagian Umum agar tidak memicu penolakan", "image_svg": null }
+      ],
+      "key": null,
+      "tkp_weights": { "A": 5, "B": 4, "C": 3, "D": 2, "E": 1 },
+      "explanation": "Pengelola fasilitas negara wajib menegakkan aturan inklusivitas dan wawasan kebangsaan secara tegas serta berkoordinasi secara institusional dengan Bagian Umum/Kepegawaian.",
+      "explanation_steps": [
+        "Tolak penggunaan eksklusif fasilitas negara dengan merujuk pada tata tertib resmi.",
+        "Lakukan koordinasi/pelaporan resmi ke Bagian Umum/Kepegawaian (opsi A = bobot 5; opsi E yang memberi izin tertutup tanpa wewenang = bobot 1)."
+      ],
+      "figure_explanation": null,
+      "figure_explanation_spec": null,
+      "tkp_weight_reasons": {
+        "A": "Bobot 5: Tegas menegakkan aturan inklusivitas fasilitas negara dan berkoordinasi resmi dengan unit pengawas.",
+        "B": "Bobot 4: Menolak kegiatan eksklusif tetapi tidak menindaklanjuti melalui pelaporan/koordinasi kelembagaan.",
+        "C": "Bobot 3: Pasif dan tidak memberikan ketegasan aturan sebagai pengelola fasilitas.",
+        "D": "Bobot 2: Mengorbankan hak seluruh pegawai lain akibat pembekuan fasilitas secara menyeluruh.",
+        "E": "Bobot 1: Pelanggaran tata kelola dan netralitas terberat karena memfasilitasi kegiatan eksklusif tertutup tanpa izin."
+      },
+      "fast_method": "Fasilitas instansi = Wajib inklusif sesuai tata tertib + Koordinasi resmi Bagian Umum.",
+      "reference": "KepmenPANRB No. 674/2026 — TKP Anti-Radikalisme (Pembobotan Internal KisiLatih)",
+      "is_official_kisi": true,
+      "history": [
+        { "version": 1, "date": "2026-12-10", "change": "created for M3 UI technical fixture", "by": "m3-fixture" }
+      ]
+    }
+  ]
+}

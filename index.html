@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KisiLatih V8 — Aplikasi Latihan Mandiri SKD CPNS</title>
+  <meta name="description" content="Aplikasi latihan mandiri SKD CPNS berbasis kisi-kisi resmi (TWK, TIU, TKP) dengan pembahasan mendalam, Error Bank, evaluasi penguasaan materi, dan penyimpanan lokal penuh.">
+  <meta property="og:title" content="KisiLatih — Aplikasi Latihan Mandiri SKD CPNS">
+  <meta property="og:description" content="Aplikasi latihan mandiri SKD CPNS berbasis kisi-kisi resmi (TWK, TIU, TKP) dengan pembahasan mendalam, Error Bank, evaluasi penguasaan materi, dan penyimpanan lokal penuh.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="./assets/css/main.css">
+</head>
+<body class="bg-slate-50 text-slate-900 text-base antialiased min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Top Provisional Exam Config Notice, Development Preview Indicator & Active Mode Indicator -->
+  <div class="bg-slate-900 text-slate-100 border-b border-slate-800 px-4 sm:px-6 py-2.5 text-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span id="dev-preview-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-sky-950 text-sky-300 border border-sky-700/80">
+          V8 · Batch 1
+        </span>
+        <span class="inline-flex items-center gap-1.5 font-semibold text-amber-300">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          Referensi Kisi-Kisi SKD:
+        </span>
+        <span class="text-slate-200">
+          <strong class="text-white">KepmenPANRB No. 674/2026</strong> terverifikasi (110 Soal · 100 Menit · TWK 65 / TIU 80 / TKP 166) · <span class="text-amber-200">Surat BKN 7758 masih provisional</span>.
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="top-active-mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold bg-emerald-950/90 text-emerald-300 border border-emerald-700/70">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Mode Belajar Pribadi
+        </span>
+        <button id="btn-header-toggle-test-mode" type="button" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors cursor-pointer">
+          Buka Mode Uji Teknis (6 Soal Contoh)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Honest Open Defect D-01 Persistence Warning Banner (Development Preview) -->
+  <div id="d01-persistence-warning-banner" class="bg-amber-50 text-amber-950 border-b border-amber-300 px-4 sm:px-6 py-2.5 text-xs sm:text-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-2 max-w-4xl">
+        <span class="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-amber-200 text-amber-950 border border-amber-400 shrink-0">
+          Progres tersimpan di browser
+        </span>
+        <span class="leading-snug">
+          Progres terpisah untuk setiap alamat situs, perangkat, dan profil browser. Gunakan fitur <strong>Unduh Cadangan JSON</strong> secara berkala untuk mengamankan progres belajar Anda.
+        </span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-d01-backup-now" type="button" class="px-3 py-1.5 rounded bg-amber-900 hover:bg-amber-800 text-white text-xs font-semibold transition-colors cursor-pointer">
+          Unduh Cadangan JSON
+        </button>
+        <button id="btn-d01-open-diagnostics" type="button" class="px-3 py-1.5 rounded bg-white hover:bg-amber-100 text-amber-950 border border-amber-400 text-xs font-semibold transition-colors cursor-pointer">
+          Diagnostik Penyimpanan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Technical Test Mode Banner (Shown ONLY when Technical Test Mode is active) -->
+  <div id="technical-test-mode-banner" class="hidden bg-indigo-950 text-indigo-100 border-b border-indigo-800 px-4 sm:px-6 py-3 text-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-2.5">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse shrink-0 mt-1 sm:mt-0"></span>
+        <div>
+          <strong class="font-semibold text-white">MODE UJI TEKNIS AKTIF (6 Soal Contoh Latihan)</strong>
+          <span class="text-indigo-200"> — Anda sedang berlatih menggunakan 6 soal contoh (2 TWK, 2 TIU termasuk figural, 2 TKP). Seluruh riwayat, Error Bank, bookmark, dan simulasi CAT pada mode ini tersimpan secara terpisah dari data belajar pribadi Anda.</span>
+        </div>
+      </div>
+      <button id="btn-exit-technical-test-mode" type="button" class="px-3.5 py-1.5 rounded bg-indigo-800 hover:bg-indigo-700 text-white text-xs font-semibold border border-indigo-600 transition-colors cursor-pointer shrink-0">
+        Kembali ke Mode Belajar Pribadi
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Header & Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-base tracking-tight shadow-xs">
+          KL
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">KisiLatih</h1>
+            <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+              SKD CPNS
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500">Latihan Mandiri Terarah · Simulasi CAT · Pembahasan Mendalam · Error Bank</p>
+        </div>
+      </div>
+
+      <!-- Primary Study Navigation -->
+      <nav aria-label="Navigasi Utama" class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-nav="home" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-white transition-colors cursor-pointer">
+          Beranda
+        </button>
+        <button type="button" data-nav="drill-setup" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+          Mulai Latihan
+        </button>
+        <button type="button" data-nav="exam-mode" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer inline-flex items-center gap-1.5">
+          <span>Simulasi CAT</span>
+          <span class="px-1.5 py-0.5 text-[11px] font-mono font-bold rounded bg-indigo-100 text-indigo-900">M4</span>
+        </button>
+        <button type="button" data-nav="error-bank" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer inline-flex items-center gap-1.5">
+          <span>Error Bank</span>
+          <span id="nav-badge-error-bank" class="px-1.5 py-0.5 text-xs font-mono font-semibold rounded bg-rose-100 text-rose-800">0</span>
+        </button>
+        <button type="button" data-nav="bookmarks" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer inline-flex items-center gap-1.5">
+          <span>Bookmark</span>
+          <span id="nav-badge-bookmarks" class="px-1.5 py-0.5 text-xs font-mono font-semibold rounded bg-amber-100 text-amber-800">0</span>
+        </button>
+        <button type="button" data-nav="analytics" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+          Statistik &amp; Riwayat
+        </button>
+        <button type="button" data-nav="bank-manager" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer">
+          Bank Soal &amp; Cadangan
+        </button>
+        <button type="button" data-nav="system-info" class="nav-tab px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+          Informasi Sistem
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container (Expanded max-w-7xl for comfortable desktop utilization) -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Status Notification Banner (Toast / Alert bar) -->
+    <div id="global-status-banner" class="hidden rounded-lg border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3">
+      <span id="global-status-message"></span>
+      <button id="btn-close-status-banner" type="button" class="text-xs font-semibold underline cursor-pointer">Tutup</button>
+    </div>
+
+    <!-- Active Interrupted Session Recovery Prompt -->
+    <section id="recovery-banner" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-5 shadow-xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <h2 class="text-base font-bold text-amber-950">Sesi Latihan Sebelumnya Belum Selesai</h2>
+          </div>
+          <p id="recovery-banner-detail" class="text-sm text-amber-900">
+            Ditemukan sesi latihan aktif yang tersimpan di penyimpanan lokal peramban Anda. Anda dapat melanjutkan tepat dari soal terakhir.
+          </p>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button id="btn-resume-active-session" type="button" class="px-4 py-2 rounded-lg bg-amber-900 hover:bg-amber-800 text-white text-sm font-semibold transition-colors cursor-pointer">
+            Lanjutkan Sesi
+          </button>
+          <button id="btn-discard-active-session" type="button" class="px-3.5 py-2 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-sm font-medium transition-colors cursor-pointer">
+            Akhiri &amp; Simpan Riwayat
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: HOME / DASHBOARD                                            -->
+    <!-- =================================================================== -->
+    <section id="view-home" class="view-section space-y-6">
+
+      <!-- Empty Bank Guidance Panel (Shown automatically when 0 released questions exist in active mode) -->
+      <div id="home-empty-bank-guidance" class="hidden rounded-xl border-2 border-amber-300 bg-amber-50/90 p-6 shadow-xs space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="space-y-2 max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-amber-200/80 text-amber-950 text-xs font-bold uppercase tracking-wide">
+              Bank Soal Mode Belajar Pribadi Masih Kosong (0 Soal Rilis)
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+              Mengapa Belum Ada Soal di Mode Belajar Pribadi?
+            </h2>
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              Mode Belajar Pribadi hanya memuat <strong>soal latihan sesuai kisi-kisi SKD</strong> berstatus <strong>Rilis (<code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-amber-300">released</code>)</strong> yang telah lulus audit independen dan persetujuan eksplisit. Jika paket belum terlihat, muat ulang halaman dan periksa koneksi serta berkas rilis.
+            </p>
+            <p class="text-sm text-slate-700">
+              Untuk mulai berlatih sekarang, pilih salah satu dari dua langkah berikut:
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+            <button id="btn-empty-import-pack" type="button" class="px-5 py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer text-center">
+              Impor Paket Soal Rilis (.json)
+            </button>
+            <button id="btn-empty-enter-test-mode" type="button" class="px-5 py-3 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer text-center">
+              Gunakan Mode Uji Teknis (6 Soal Contoh)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Welcome & Quick Summary -->
+      <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-7 shadow-xs">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 border-b border-slate-100 pb-6">
+          <div class="space-y-2 max-w-3xl">
+            <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <span id="home-active-mode-pill" class="px-2.5 py-1 rounded bg-emerald-100 text-emerald-900 font-bold">Mode Belajar Pribadi</span>
+              <span>·</span>
+              <span>Penyimpanan Lokal Peramban</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              Latihan Mandiri SKD CPNS Berbasis Kisi-Kisi
+            </h2>
+            <p class="text-base text-slate-600 leading-relaxed">
+              Pelajari setiap subkategori TWK, TIU, dan TKP tanpa tekanan waktu dengan pembahasan langsung setelah konfirmasi jawaban, pelacakan kelemahan otomatis di Error Bank, dan evaluasi tingkat penguasaan materi.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button id="btn-hero-start-drill" type="button" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer">
+              Atur &amp; Mulai Latihan
+            </button>
+            <button id="btn-hero-open-bank" type="button" class="px-4 py-2.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-semibold transition-colors cursor-pointer">
+              Kelola Bank Soal
+            </button>
+          </div>
+        </div>
+
+        <!-- Key Metrics Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 pt-6">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="text-xs font-medium text-slate-500">Soal Siap Latihan</div>
+            <div id="stat-home-released-count" class="text-2xl font-bold font-mono text-slate-900 mt-1">0</div>
+            <div id="stat-home-bank-note" class="text-xs text-slate-500 mt-1">Soal berstatus rilis</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="text-xs font-medium text-slate-500">Total Percobaan Soal</div>
+            <div id="stat-home-attempts-count" class="text-2xl font-bold font-mono text-slate-900 mt-1">0</div>
+            <div id="stat-home-first-attempts" class="text-xs text-slate-500 mt-1">0 soal unik pertama kali</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="text-xs font-medium text-slate-500">Sesi Latihan Selesai</div>
+            <div id="stat-home-completed-sessions" class="text-2xl font-bold font-mono text-slate-900 mt-1">0</div>
+            <div class="text-xs text-slate-500 mt-1">Tersimpan di riwayat</div>
+          </div>
+          <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200">
+            <div class="text-xs font-medium text-rose-800">Error Bank Aktif</div>
+            <div id="stat-home-error-bank-count" class="text-2xl font-bold font-mono text-rose-900 mt-1">0</div>
+            <div class="text-xs text-rose-700 mt-1">Perlu diulang sampai tuntas</div>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+            <div class="text-xs font-medium text-amber-900">Soal Ditandai (Bookmark)</div>
+            <div id="stat-home-bookmark-count" class="text-2xl font-bold font-mono text-amber-900 mt-1">0</div>
+            <div class="text-xs text-amber-800 mt-1">Disimpan untuk tinjauan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Quick Practice Cards & Mastery Overview -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- TWK Card -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider bg-red-100 text-red-900">TWK</span>
+              <span id="badge-mastery-twk" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700">Data belum cukup</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Tes Wawasan Kebangsaan</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Nasionalisme, Integritas, Bela Negara, Empat Konsensus Berbangsa dan Bernegara (Pancasila, UUD 1945, NKRI, Bhinneka Tunggal Ika), dan Bahasa Negara.
+            </p>
+            <div class="pt-2 space-y-1.5 text-xs text-slate-600 font-mono">
+              <div class="flex justify-between">
+                <span>Soal Tersedia:</span>
+                <strong id="count-available-twk" class="text-slate-900">0 soal</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>Sampel Evaluasi (Percobaan Pertama):</span>
+                <strong id="sample-progress-twk" class="text-slate-900">0 / 20 soal unik</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>Akurasi TWK:</span>
+                <strong id="accuracy-twk" class="text-slate-900">—</strong>
+              </div>
+            </div>
+          </div>
+          <button type="button" data-quick-category="TWK" class="btn-quick-drill w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer">
+            Latihan Cepat TWK
+          </button>
+        </div>
+
+        <!-- TIU Card -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-900">TIU</span>
+              <span id="badge-mastery-tiu" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700">Data belum cukup</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Tes Intelegensia Umum</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Verbal (Silogisme, Induktif, Analitis), Numerik (Berhitung, Deret Angka, Perbandingan Kuantitatif, Soal Cerita), dan Figural (Serial, Analogi, Matriks).
+            </p>
+            <div class="pt-2 space-y-1.5 text-xs text-slate-600 font-mono">
+              <div class="flex justify-between">
+                <span>Soal Tersedia:</span>
+                <strong id="count-available-tiu" class="text-slate-900">0 soal</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>Sampel Evaluasi (Percobaan Pertama):</span>
+                <strong id="sample-progress-tiu" class="text-slate-900">0 / 20 soal unik</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>Akurasi TIU:</span>
+                <strong id="accuracy-tiu" class="text-slate-900">—</strong>
+              </div>
+            </div>
+          </div>
+          <button type="button" data-quick-category="TIU" class="btn-quick-drill w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer">
+            Latihan Cepat TIU
+          </button>
+        </div>
+
+        <!-- TKP Card -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-900">TKP</span>
+              <span id="badge-mastery-tkp" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700">Data belum cukup</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Tes Karakteristik Pribadi</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Pelayanan Publik, Jejaring Kerja, Sosial Budaya, Adaptasi TIK, Profesionalisme, dan Anti Radikalisme (Bobot latihan 1–5 buatan AI, bukan kunci resmi BKN).
+            </p>
+            <div class="pt-2 space-y-1.5 text-xs text-slate-600 font-mono">
+              <div class="flex justify-between">
+                <span>Soal Tersedia:</span>
+                <strong id="count-available-tkp" class="text-slate-900">0 soal</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>Sampel Evaluasi (Percobaan Pertama):</span>
+                <strong id="sample-progress-tkp" class="text-slate-900">0 / 20 soal unik</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>Efisiensi Bobot TKP:</span>
+                <strong id="accuracy-tkp" class="text-slate-900">—</strong>
+              </div>
+            </div>
+          </div>
+          <button type="button" data-quick-category="TKP" class="btn-quick-drill w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer">
+            Latihan Cepat TKP
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: DRILL SETUP (KONFIGURASI SESI LATIHAN)                      -->
+    <!-- =================================================================== -->
+    <section id="view-drill-setup" class="view-section hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+        <div class="border-b border-slate-200 pb-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Atur Sesi Latihan Mandiri</h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-1">
+              Pilih sumber soal, kategori, subkategori kisi-kisi, tingkat kesulitan, dan jumlah soal. Pembahasan lengkap ditampilkan langsung setelah setiap jawaban dikonfirmasi.
+            </p>
+          </div>
+          <span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-semibold border border-slate-200">
+            Tanpa Batas Waktu · Fokus Pemahaman
+          </span>
+        </div>
+
+        <!-- Empty Bank Helper inside Drill Setup -->
+        <div id="setup-empty-bank-guidance" class="hidden rounded-xl border-2 border-amber-300 bg-amber-50 p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h3 class="text-base font-bold text-amber-950">Belum Ada Soal Rilis di Mode Belajar Pribadi</h3>
+              <p class="text-sm text-amber-900">
+                Untuk memulai latihan, impor berkas paket soal berstatus <code class="font-mono text-xs bg-white px-1 py-0.5 rounded border border-amber-300">released</code> atau beralih ke Mode Uji Teknis (6 soal contoh).
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button id="btn-setup-empty-import-pack" type="button" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+                Impor Paket Soal Rilis (.json)
+              </button>
+              <button id="btn-setup-empty-enter-test-mode" type="button" class="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+                Buka Mode Uji Teknis (6 Soal Contoh)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <form id="form-drill-setup" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Sumber Latihan -->
+            <div class="space-y-2">
+              <label for="select-drill-source" class="block text-sm font-semibold text-slate-800">
+                1. Sumber Soal Latihan
+              </label>
+              <select id="select-drill-source" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none">
+                <option value="standard">Bank Soal Utama (Kisi-Kisi Resmi)</option>
+                <option value="error_bank">Error Bank Aktif (Ulangi Soal Belum Tuntas)</option>
+                <option value="bookmark">Daftar Bookmark (Soal Ditandai)</option>
+                <option value="additional_practice">Latihan Tambahan: Spasial Non-Kisi Resmi</option>
+              </select>
+              <p class="text-xs text-slate-500">
+                Soal Spasial tambahan dipisahkan dari kisi-kisi resmi TIU Figural agar tetap sesuai standar PermenPANRB.
+              </p>
+            </div>
+
+            <!-- Filter Kategori -->
+            <div class="space-y-2">
+              <label for="select-drill-category" class="block text-sm font-semibold text-slate-800">
+                2. Kategori SKD
+              </label>
+              <select id="select-drill-category" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none">
+                <option value="">Semua Kategori (TWK + TIU + TKP)</option>
+                <option value="TWK">TWK — Tes Wawasan Kebangsaan</option>
+                <option value="TIU">TIU — Tes Intelegensia Umum</option>
+                <option value="TKP">TKP — Tes Karakteristik Pribadi</option>
+              </select>
+            </div>
+
+            <!-- Filter Subkategori -->
+            <div class="space-y-2">
+              <label for="select-drill-subcategory" class="block text-sm font-semibold text-slate-800">
+                3. Subkategori Materi
+              </label>
+              <select id="select-drill-subcategory" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none">
+                <option value="">Semua Subkategori</option>
+              </select>
+            </div>
+
+            <!-- Filter Kesulitan -->
+            <div class="space-y-2">
+              <label for="select-drill-difficulty" class="block text-sm font-semibold text-slate-800">
+                4. Tingkat Kesulitan
+              </label>
+              <select id="select-drill-difficulty" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none">
+                <option value="">Semua Tingkat Kesulitan</option>
+                <option value="easy">Mudah (Easy)</option>
+                <option value="medium">Sedang (Medium)</option>
+                <option value="hard">Sulit (Hard)</option>
+              </select>
+            </div>
+
+            <!-- Jumlah Soal -->
+            <div class="space-y-2">
+              <label for="select-drill-count" class="block text-sm font-semibold text-slate-800">
+                5. Jumlah Soal Maksimum
+              </label>
+              <select id="select-drill-count" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none">
+                <option value="5">5 Soal</option>
+                <option value="10" selected>10 Soal</option>
+                <option value="20">20 Soal</option>
+                <option value="30">30 Soal</option>
+                <option value="50">50 Soal</option>
+              </select>
+            </div>
+
+            <!-- Urutan Soal -->
+            <div class="space-y-2">
+              <label for="select-drill-order" class="block text-sm font-semibold text-slate-800">
+                6. Urutan Penyajian
+              </label>
+              <select id="select-drill-order" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none">
+                <option value="sequential">Berurutan sesuai ID Soal</option>
+                <option value="random">Acak Deterministik</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Transparent Question Availability Preview Panel -->
+          <div id="setup-availability-panel" class="rounded-xl bg-slate-50 border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="text-sm font-bold text-slate-900">Ringkasan Ketersediaan Soal Sebelum Mulai</div>
+                <div id="setup-Filter-match-count" class="text-sm text-slate-700 leading-relaxed">
+                  Memeriksa ketersediaan soal...
+                </div>
+                <div id="setup-category-breakdown" class="text-xs font-mono text-slate-600"></div>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 shrink-0">
+                <div class="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-center">
+                  <div class="text-[11px] uppercase tracking-wider text-slate-500">Diminta</div>
+                  <div id="setup-requested-badge" class="text-base font-bold font-mono text-slate-900">10 soal</div>
+                </div>
+                <div class="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-center">
+                  <div class="text-[11px] uppercase tracking-wider text-slate-500">Tersedia Unik</div>
+                  <div id="setup-available-badge" class="text-base font-bold font-mono text-slate-900">0 soal</div>
+                </div>
+                <div class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-center">
+                  <div class="text-[11px] uppercase tracking-wider text-slate-300">Akan Dijalankan</div>
+                  <div id="setup-actual-run-badge" class="text-base font-bold font-mono">0 soal</div>
+                </div>
+                <button id="btn-start-drill" type="submit" class="px-6 py-3 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer">
+                  Mulai Sesi Latihan
+                </button>
+              </div>
+            </div>
+            <!-- Explanation when available > 0 but less than requested -->
+            <div id="setup-partial-availability-note" class="hidden rounded-lg bg-indigo-50 border border-indigo-200 px-4 py-3 text-xs sm:text-sm text-indigo-950 leading-relaxed"></div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: ACTIVE DRILL SESSION (QUESTION RUNNER + EXPLANATION)        -->
+    <!-- =================================================================== -->
+    <section id="view-drill-active" class="view-section hidden space-y-6">
+      <!-- Top Session Progress Bar -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider bg-slate-900 text-white">
+            Mode Latihan
+          </span>
+          <span id="drill-source-badge" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+            Bank Utama
+          </span>
+          <span id="drill-progress-label" class="text-sm font-mono font-semibold text-slate-800">
+            Soal 1 dari 10 (0 Terkonfirmasi)
+          </span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button id="btn-finish-drill-early" type="button" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold border border-slate-300 transition-colors cursor-pointer">
+            Selesaikan &amp; Lihat Ringkasan
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Drill Grid: Left Question + Right Navigation Palette -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left 9 Columns: Question Card & Immediate Explanation -->
+        <div class="lg:col-span-9 min-w-0 space-y-5">
+          <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-8 shadow-xs space-y-6 min-w-0">
+
+            <!-- Question Header Metadata + Bookmark Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="q-badge-category" class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider bg-slate-900 text-white">TWK</span>
+                <span id="q-badge-subcategory" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">pilar-negara</span>
+                <span id="q-badge-difficulty" class="px-2.5 py-1 rounded text-xs font-medium bg-slate-100 text-slate-600">Sedang</span>
+                <span id="q-badge-non-kisi" class="hidden px-2.5 py-1 rounded text-xs font-bold bg-purple-100 text-purple-900 border border-purple-300">
+                  Latihan Tambahan — Non-Kisi Resmi
+                </span>
+                <span id="q-badge-id" class="text-xs font-mono text-slate-400">SKD-TWK-0001</span>
+              </div>
+
+              <button id="btn-toggle-bookmark" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900">
+                <span id="bookmark-icon" aria-hidden="true">☆</span>
+                <span id="bookmark-label">Simpan Bookmark</span>
+              </button>
+            </div>
+
+            <!-- Question Stem Text (Comfortable text-lg reading size) -->
+            <div id="q-stem-text" class="text-base sm:text-lg text-slate-900 leading-relaxed font-medium whitespace-pre-line break-words"></div>
+
+            <!-- Question Stem SVG Figural Canvas (Rendered only when question.media.svg exists) -->
+            <div id="q-stem-media-container" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-5 flex flex-col items-center justify-center space-y-2.5 min-w-0 overflow-hidden">
+              <div id="q-stem-svg-wrapper" class="w-full max-w-full flex items-center justify-center bg-white rounded-lg border border-slate-200 p-3 sm:p-4 shadow-2xs overflow-hidden"></div>
+              <details id="q-stem-visual-desc-details" class="w-full text-xs text-slate-700 bg-white rounded-lg border border-slate-200 px-3 py-2">
+                <summary class="font-semibold text-slate-800 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900">
+                  Deskripsi Visual Soal (Tanpa Kunci Jawaban)
+                </summary>
+                <p id="q-stem-media-alt" class="mt-1.5 text-slate-600 leading-relaxed break-words"></p>
+              </details>
+            </div>
+
+            <!-- Options List (A - E) -->
+            <div id="q-options-list" role="radiogroup" aria-label="Pilihan Jawaban" class="space-y-3"></div>
+
+            <!-- Confirmation Action Bar (Step 1: Select Draft -> Step 2: Confirm Answer) -->
+            <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <button id="btn-prev-question" type="button" class="px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold disabled:opacity-40 cursor-pointer">
+                  ← Sebelumnya
+                </button>
+                <button id="btn-next-question" type="button" class="px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold disabled:opacity-40 cursor-pointer">
+                  Berikutnya →
+                </button>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <span id="draft-selection-hint" class="text-xs sm:text-sm text-slate-500">
+                  Pilih opsi A–E lalu klik Konfirmasi Jawaban
+                </span>
+                <button id="btn-confirm-answer" type="button" disabled class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer">
+                  Konfirmasi Jawaban (Enter)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Immediate Feedback & Deep Explanation Panel (Revealed ONLY after confirmAnswer) -->
+          <div id="q-feedback-panel" role="region" aria-live="polite" aria-label="Pembahasan dan Umpan Balik Jawaban" class="hidden rounded-xl border-2 p-5 sm:p-7 shadow-xs space-y-5 min-w-0 overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4" id="q-feedback-header">
+              <div class="flex flex-wrap items-center gap-3 min-w-0">
+                <span id="q-feedback-badge" class="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider shrink-0"></span>
+                <h3 id="q-feedback-title" class="text-base sm:text-lg font-bold break-words"></h3>
+              </div>
+              <div id="q-feedback-score-pill" class="text-xs sm:text-sm font-mono font-bold px-3 py-1 rounded bg-white/80 border shrink-0"></div>
+            </div>
+
+            <!-- TKP Full 1-5 Weight Distribution Table (Shown for TKP questions) -->
+            <div id="q-tkp-weights-panel" class="hidden space-y-2.5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                Distribusi Bobot Lengkap Opsi TKP (Skala 1–5):
+              </h4>
+              <div id="q-tkp-weights-grid" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5"></div>
+              <p id="q-tkp-disclaimer" class="hidden text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2.5 leading-relaxed"></p>
+            </div>
+
+            <!-- Explanation Text -->
+            <div class="space-y-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Pembahasan Materi:</h4>
+              <div id="q-explanation-text" class="text-sm sm:text-base text-slate-800 leading-relaxed whitespace-pre-line break-words bg-white/80 rounded-lg p-4 border border-slate-200/80"></div>
+            </div>
+
+            <!-- Step-by-step Explanation (Shown ONLY after confirmAnswer when explanation_steps exists) -->
+            <div id="q-explanation-steps-panel" class="hidden space-y-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Langkah Pembahasan:</h4>
+              <ol id="q-explanation-steps-list" class="list-decimal list-inside space-y-1.5 text-sm sm:text-base text-slate-800 leading-relaxed bg-white/80 rounded-lg p-4 border border-slate-200/80"></ol>
+            </div>
+
+            <!-- Fast Method / Strategy (Shown ONLY after confirmAnswer when fast_method exists) -->
+            <div id="q-fast-method-panel" class="hidden space-y-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Cara Cepat / Strategi:</h4>
+              <div id="q-fast-method-text" class="text-sm sm:text-base text-indigo-950 leading-relaxed whitespace-pre-line break-words bg-indigo-50/90 rounded-lg p-4 border border-indigo-200"></div>
+            </div>
+
+            <!-- Post-Confirmation Figural Explanation Visual & Analysis (Shown ONLY after confirmAnswer) -->
+            <div id="q-figure-explanation-panel" class="hidden space-y-2.5 min-w-0">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Visual Pembahasan Figural:</h4>
+              <div id="q-figure-explanation-svg-wrapper" class="w-full max-w-full bg-white rounded-lg border border-slate-200 p-3 sm:p-4 overflow-hidden flex items-center justify-center"></div>
+              <p id="q-figure-explanation-text" class="hidden text-xs sm:text-sm text-slate-700 leading-relaxed break-words bg-white/80 rounded-lg p-3.5 border border-slate-200/80"></p>
+            </div>
+
+            <!-- Authoritative Source References -->
+            <div class="space-y-1.5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600">Referensi Sumber:</h4>
+              <ul id="q-sources-list" class="text-xs sm:text-sm text-slate-600 list-disc list-inside space-y-1 break-words"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 3 Columns: Question Palette & Keyboard Shortcuts -->
+        <aside class="lg:col-span-3 space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Navigasi Nomor Soal</h3>
+              <span id="palette-confirmed-ratio" class="text-xs font-mono text-slate-500">0/0</span>
+            </div>
+            <div id="drill-question-palette" class="grid grid-cols-5 gap-2"></div>
+            <div class="pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-500">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span>
+                <span>Terkonfirmasi Optimal / Benar</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded bg-rose-600 inline-block"></span>
+                <span>Terkonfirmasi Belum Optimal / Salah</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded bg-amber-400 inline-block"></span>
+                <span>Draf Pilihan (Belum Dikonfirmasi)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 text-slate-200 rounded-xl p-4 text-xs space-y-2">
+            <div class="font-bold text-white uppercase tracking-wider">Pintasan Papan Ketik</div>
+            <div class="flex justify-between"><span>Pilih Opsi</span><kbd class="font-mono bg-slate-800 px-1.5 py-0.5 rounded">A – E / 1 – 5</kbd></div>
+            <div class="flex justify-between"><span>Konfirmasi Jawaban</span><kbd class="font-mono bg-slate-800 px-1.5 py-0.5 rounded">Enter</kbd></div>
+            <div class="flex justify-between"><span>Navigasi Soal</span><kbd class="font-mono bg-slate-800 px-1.5 py-0.5 rounded">← / →</kbd></div>
+            <div class="flex justify-between"><span>Bookmark Soal</span><kbd class="font-mono bg-slate-800 px-1.5 py-0.5 rounded">B</kbd></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: DRILL SUMMARY (HASIL AKHIR SESI LATIHAN)                    -->
+    <!-- =================================================================== -->
+    <section id="view-drill-summary" class="view-section hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded">
+              Sesi Latihan Selesai
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Ringkasan Hasil Latihan Mandiri</h2>
+            <p id="summary-session-meta" class="text-sm text-slate-500 mt-0.5"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btn-summary-new-drill" type="button" class="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer">
+              Mulai Latihan Baru
+            </button>
+            <button id="btn-summary-open-error-bank" type="button" class="px-4 py-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 text-sm font-semibold cursor-pointer">
+              Tinjau Error Bank
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-500">Total Soal Dikerjakan</div>
+            <div id="summary-stat-confirmed" class="text-2xl font-bold font-mono text-slate-900 mt-1">0 / 0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-xs text-emerald-800">Jawaban Optimal / Benar</div>
+            <div id="summary-stat-optimal" class="text-2xl font-bold font-mono text-emerald-900 mt-1">0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+            <div class="text-xs text-rose-800">Perlu Diperbaiki (Masuk Error Bank)</div>
+            <div id="summary-stat-wrong" class="text-2xl font-bold font-mono text-rose-900 mt-1">0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-500">Total Skor Poin</div>
+            <div id="summary-stat-score" class="text-2xl font-bold font-mono text-slate-900 mt-1">0 / 0</div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-base font-bold text-slate-900">Rincian Jawaban &amp; Pembahasan per Nomor Soal</h3>
+          <div id="summary-items-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5: ERROR BANK                                                  -->
+    <!-- =================================================================== -->
+    <section id="view-error-bank" class="view-section hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
+          <div class="space-y-1 max-w-3xl">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Error Bank (Daftar Soal Belum Optimal)</h2>
+            <p class="text-sm sm:text-base text-slate-600">
+              Setiap soal TWK/TIU yang dijawab salah atau soal TKP dengan bobot di bawah 5 otomatis masuk ke daftar ini. Soal baru lulus (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">resolved</code>) setelah Anda berhasil menjawabnya secara optimal <strong>2 kali berturut-turut</strong> pada sesi latihan berikutnya.
+            </p>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <select id="filter-error-bank-category" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">
+              <option value="">Semua Kategori</option>
+              <option value="TWK">TWK</option>
+              <option value="TIU">TIU</option>
+              <option value="TKP">TKP</option>
+            </select>
+            <button id="btn-drill-from-error-bank" type="button" class="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-800 disabled:bg-slate-200 disabled:text-slate-400 text-white text-sm font-semibold transition-colors cursor-pointer">
+              Latih Ulang Error Bank
+            </button>
+          </div>
+        </div>
+
+        <div id="error-bank-empty-state" class="hidden py-12 text-center space-y-2">
+          <div class="text-base font-bold text-slate-700">Tidak Ada Soal di Error Bank Aktif</div>
+          <p class="text-sm text-slate-500 max-w-md mx-auto">
+            Seluruh soal yang pernah salah sudah berhasil Anda selesaikan, atau belum ada kesalahan tercatat pada mode ini.
+          </p>
+        </div>
+
+        <div id="error-bank-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 6: BOOKMARKS                                                   -->
+    <!-- =================================================================== -->
+    <section id="view-bookmarks" class="view-section hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Daftar Bookmark Soal</h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-1">
+              Kumpulan soal yang Anda tandai untuk dipelajari kembali atau diulang dalam sesi latihan khusus.
+            </p>
+          </div>
+          <button id="btn-drill-from-bookmarks" type="button" class="px-4 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 disabled:bg-slate-200 disabled:text-slate-400 text-white text-sm font-semibold transition-colors cursor-pointer">
+            Latih Soal Bookmark
+          </button>
+        </div>
+
+        <div id="bookmarks-empty-state" class="hidden py-12 text-center space-y-2">
+          <div class="text-base font-bold text-slate-700">Belum Ada Soal yang Ditandai</div>
+          <p class="text-sm text-slate-500 max-w-md mx-auto">
+            Klik tombol "Simpan Bookmark" atau tekan tombol <kbd class="font-mono bg-slate-100 px-1.5 py-0.5 rounded border">B</kbd> saat mengerjakan soal untuk menyimpannya di sini.
+          </p>
+        </div>
+
+        <div id="bookmarks-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 7: ANALYTICS & LEARNING HISTORY                                -->
+    <!-- =================================================================== -->
+    <section id="view-analytics" class="view-section hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+        <div class="border-b border-slate-200 pb-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Evaluasi Penguasaan Materi &amp; Riwayat Latihan</h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-1">
+              Evaluasi penguasaan dihitung secara objektif dari <strong>percobaan pertama pada setiap soal unik</strong> (pengulangan soal yang sama tidak menggelembungkan jumlah sampel).
+            </p>
+          </div>
+          <div class="text-xs font-mono bg-slate-100 text-slate-700 px-3 py-2 rounded-lg border border-slate-200">
+            Syarat Sampel Minimum: <strong>10 soal unik / subkategori</strong> · <strong>20 soal unik / kategori</strong>
+          </div>
+        </div>
+
+        <!-- 5 Approved Mastery Bands + Insufficient Data Legend -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+          <div class="p-3 rounded-lg bg-slate-100 border border-slate-200">
+            <div class="font-bold text-slate-800">Data belum cukup</div>
+            <div class="text-slate-600 mt-0.5">Sampel unik &lt; 10 subkategori / &lt; 20 kategori</div>
+          </div>
+          <div class="p-3 rounded-lg bg-rose-50 border border-rose-200">
+            <div class="font-bold text-rose-900">0–39% — Sangat lemah</div>
+            <div class="text-rose-700 mt-0.5">Perlu pendalaman konsep dasar secara menyeluruh</div>
+          </div>
+          <div class="p-3 rounded-lg bg-orange-50 border border-orange-200">
+            <div class="font-bold text-orange-900">40–59% — Belum dikuasai</div>
+            <div class="text-orange-800 mt-0.5">Masih banyak celah pemahaman &amp; jebakan soal</div>
+          </div>
+          <div class="p-3 rounded-lg bg-amber-50 border border-amber-200">
+            <div class="font-bold text-amber-900">60–74% — Cukup</div>
+            <div class="text-amber-800 mt-0.5">Dasar terbentuk, perlu peningkatan ketelitian</div>
+          </div>
+          <div class="p-3 rounded-lg bg-blue-50 border border-blue-200">
+            <div class="font-bold text-blue-900">75–89% — Baik</div>
+            <div class="text-blue-800 mt-0.5">Penguasaan mantap mendekati puncak</div>
+          </div>
+          <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+            <div class="font-bold text-emerald-900">90–100% — Sangat baik</div>
+            <div class="text-emerald-800 mt-0.5">Penguasaan stabil &amp; siap ujian CAT</div>
+          </div>
+        </div>
+
+        <!-- Category & Subcategory Breakdown Table -->
+        <div class="space-y-4">
+          <h3 class="text-base font-bold text-slate-900">Penguasaan per Kategori &amp; Subkategori Kisi-Kisi</h3>
+          <div id="analytics-mastery-container" class="space-y-5"></div>
+        </div>
+
+        <!-- Learning Session History List -->
+        <div class="pt-5 border-t border-slate-200 space-y-3">
+          <h3 class="text-base font-bold text-slate-900">Riwayat Sesi Latihan</h3>
+          <div id="analytics-history-empty" class="hidden py-8 text-center text-sm text-slate-500">
+            Belum ada riwayat sesi latihan yang tercatat pada mode ini.
+          </div>
+          <div id="analytics-history-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 8: QUESTION BANK MANAGER & JSON BACKUP                         -->
+    <!-- =================================================================== -->
+    <section id="view-bank-manager" class="view-section hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+        <div class="border-b border-slate-200 pb-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Manajemen Bank Soal &amp; Cadangan Data (.json)</h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-1">
+              Impor paket soal rilis resmi, ekspor bank soal lokal, atau simpan cadangan lengkap progres belajar Anda ke berkas JSON.
+            </p>
+          </div>
+          <span id="bank-active-env-badge" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-900">
+            Mode Belajar Pribadi
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Left Card: Question Bank Import / Export -->
+          <div class="rounded-xl border border-slate-200 p-6 space-y-4 bg-slate-50/60">
+            <h3 class="text-base font-bold text-slate-900">1. Impor &amp; Ekspor Paket Bank Soal (.json)</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Setiap soal yang diimpor divalidasi otomatis (kelengkapan 5 opsi A–E, kunci jawaban/bobot TKP, pembahasan, dan deteksi duplikasi). Hanya soal berstatus <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border">released</code> yang dapat digunakan untuk sesi latihan.
+            </p>
+
+            <div class="space-y-3 pt-1">
+              <div>
+                <label for="input-import-questions-file" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                  Pilih Berkas Paket Soal JSON
+                </label>
+                <input id="input-import-questions-file" type="file" accept=".json,application/json" class="block w-full text-sm text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800 cursor-pointer bg-white rounded-lg border border-slate-300 p-1.5">
+              </div>
+
+              <div class="flex flex-wrap items-center gap-4 text-xs text-slate-700">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="import-mode" value="append" checked>
+                  <span>Tambah ke Bank Soal Saat Ini (Non-Destruktif)</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="import-mode" value="replace">
+                  <span>Ganti Seluruh Bank Soal (Memerlukan Konfirmasi)</span>
+                </label>
+              </div>
+
+              <label id="replace-confirm-wrapper" class="hidden items-center gap-2 text-xs text-rose-800 bg-rose-50 border border-rose-200 p-2.5 rounded-lg">
+                <input id="checkbox-confirm-replace-bank" type="checkbox">
+                <span>Saya memahami bahwa mengganti bank soal akan menghapus daftar soal sebelumnya di mode aktif ini.</span>
+              </label>
+
+              <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                <button id="btn-import-questions" type="button" class="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer">
+                  Impor &amp; Validasi Paket Soal
+                </button>
+                <button id="btn-export-questions" type="button" class="px-4 py-2.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-sm font-semibold cursor-pointer">
+                  Ekspor Bank Soal (.json)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Card: Learning Progress Backup Import / Export -->
+          <div class="rounded-xl border border-slate-200 p-6 space-y-4 bg-slate-50/60">
+            <h3 class="text-base font-bold text-slate-900">2. Cadangan &amp; Pemulihan Progres Belajar (.json)</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Simpan seluruh riwayat sesi latihan, rekaman jawaban, Error Bank, dan daftar bookmark Anda ke berkas cadangan lokal agar dapat dipulihkan kapan saja.
+            </p>
+
+            <div class="space-y-3 pt-1">
+              <button id="btn-export-progress-backup" type="button" class="w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer">
+                Unduh Cadangan Progres Belajar (.json)
+              </button>
+
+              <div class="pt-3 border-t border-slate-200 space-y-2.5">
+                <label for="input-restore-progress-file" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  Pulihkan dari Berkas Cadangan Progres
+                </label>
+                <input id="input-restore-progress-file" type="file" accept=".json,application/json" class="block w-full text-sm text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer bg-white rounded-lg border border-slate-300 p-1.5">
+
+                <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                  <input id="checkbox-confirm-restore-overwrite" type="checkbox">
+                  <span>Timpa data progres pada mode aktif jika ingin mengganti total (kosongkan untuk menggabungkan secara aman).</span>
+                </label>
+
+                <button id="btn-restore-progress-backup" type="button" class="px-4 py-2.5 rounded-lg bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-sm font-semibold cursor-pointer">
+                  Pulihkan Progres Belajar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode Uji Teknis Switcher Card -->
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1 max-w-3xl">
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-900">Lingkungan Contoh Terisolasi</div>
+            <h3 class="text-base font-bold text-slate-900">Mode Uji Teknis (6 Soal Contoh Latihan)</h3>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              Ingin mencoba seluruh fitur latihan (TWK, TIU termasuk Figural SVG, TKP bobot 1–5, Error Bank, dan Bookmark) tanpa mencampuri statistik belajar pribadi Anda? Aktifkan Mode Uji Teknis yang memuat 6 soal contoh terisolasi.
+            </p>
+          </div>
+          <div class="shrink-0">
+            <button id="btn-bank-toggle-test-mode" type="button" class="px-4 py-2.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-sm font-semibold cursor-pointer">
+              Aktifkan Mode Uji Teknis
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 8B: M4 CAT EXAM SIMULATION MODE (SIMULASI CAT SKD CPNS)        -->
+    <!-- =================================================================== -->
+    <section id="view-exam-mode" class="view-section hidden space-y-6">
+
+      <!-- Active CAT Exam Recovery Prompt (if an active exam session exists in IndexedDB) -->
+      <div id="cat-recovery-banner" class="hidden rounded-xl border-2 border-amber-400 bg-amber-50 p-5 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-600 animate-pulse"></span>
+              <h3 class="text-base font-bold text-amber-950">Sesi Simulasi CAT Aktif Ditemukan</h3>
+            </div>
+            <p id="cat-recovery-detail" class="text-sm text-amber-900">
+              Sesi ujian CAT yang belum selesai tersimpan di peramban Anda. Anda dapat langsung melanjutkan sebelum waktu habis.
+            </p>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <button id="btn-cat-resume-active" type="button" class="px-4 py-2 rounded-lg bg-amber-900 hover:bg-amber-800 text-white text-sm font-semibold cursor-pointer">
+              Lanjutkan Ujian CAT
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBVIEW A: CAT EXAM SETUP & HISTORY -->
+      <div id="cat-subview-setup" class="space-y-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="border-b border-slate-200 pb-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-900 border border-indigo-200">
+                Milestone M4 · Simulasi CAT SKD CPNS
+              </span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Simulasi Ujian CAT SKD (TWK · TIU · TKP)</h2>
+              <p class="text-sm sm:text-base text-slate-600 mt-1">
+                Uji kesiapan dengan hitung mundur otomatis, palet nomor soal 3 status (Dijawab / Belum Dijawab / Ragu-Ragu), penyimpanan jawaban langsung ke IndexedDB, dan evaluasi nilai ambang batas per subtes.
+              </p>
+            </div>
+            <div class="text-xs font-mono bg-amber-50 text-amber-950 px-3.5 py-2.5 rounded-lg border border-amber-300">
+              <div><strong>Referensi:</strong> KepmenPANRB No. 674/2026 (Terverifikasi) · Surat BKN 7758 (Provisional)</div>
+              <div>Standar SKD: 110 Soal (30 TWK · 35 TIU · 45 TKP) · 100 Menit</div>
+            </div>
+          </div>
+
+          <!-- Availability Summary Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-medium text-slate-500">TWK Kisi-Kisi Tersedia</div>
+              <div id="cat-avail-twk" class="text-2xl font-bold font-mono text-slate-900 mt-1">0</div>
+              <div class="text-xs text-slate-500 mt-0.5">Target penuh: 30 soal</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-medium text-slate-500">TIU Kisi-Kisi Tersedia</div>
+              <div id="cat-avail-tiu" class="text-2xl font-bold font-mono text-slate-900 mt-1">0</div>
+              <div class="text-xs text-slate-500 mt-0.5">Target penuh: 35 soal (latihan tambahan dikecualikan)</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-medium text-slate-500">TKP Kisi-Kisi Tersedia</div>
+              <div id="cat-avail-tkp" class="text-2xl font-bold font-mono text-slate-900 mt-1">0</div>
+              <div class="text-xs text-slate-500 mt-0.5">Target penuh: 45 soal</div>
+            </div>
+            <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+              <div class="text-xs font-medium text-indigo-900">Profil Simulasi Tersedia</div>
+              <div id="cat-avail-profile-label" class="text-sm font-bold text-indigo-950 mt-1.5">Belum Tersedia</div>
+              <div id="cat-avail-profile-note" class="text-xs text-indigo-800 mt-0.5">Minimal 1 TWK, 1 TIU, 1 TKP rilis</div>
+            </div>
+          </div>
+
+          <!-- Explicit Full 110-Question CAT Readiness Gate Notice -->
+          <div id="cat-full-readiness-notice" class="hidden rounded-xl border border-sky-300 bg-sky-50 px-4 py-3 text-xs sm:text-sm text-sky-950">
+            Simulasi SKD Penuh (110 soal) dinonaktifkan sementara hingga bank soal rilis sesuai kisi-kisi memiliki minimal 30 TWK, 35 TIU, dan 45 TKP. Mode Belajar Pribadi tidak pernah mengganti kekosongan soal dengan soal contoh uji teknis.
+          </div>
+
+          <!-- Empty CAT Bank Notice -->
+          <div id="cat-empty-notice" class="hidden rounded-xl border-2 border-amber-300 bg-amber-50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h3 class="text-sm sm:text-base font-bold text-amber-950">Bank Soal Latihan Sesuai Kisi-Kisi SKD Masih Kosong</h3>
+              <p class="text-sm text-amber-900">
+                Untuk mencoba alur Simulasi CAT M4 secara langsung, aktifkan <strong>Mode Uji Teknis</strong> (5 soal contoh berkisi-kisi: 1 TWK, 2 TIU, 2 TKP; soal spasial tambahan otomatis dikecualikan) atau impor paket soal rilis.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button id="btn-cat-enter-test-mode" type="button" class="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+                Aktifkan Mode Uji Teknis
+              </button>
+              <button id="btn-cat-import-pack" type="button" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+                Impor Paket Soal (.json)
+              </button>
+            </div>
+          </div>
+
+          <!-- CAT Exam Configuration Form -->
+          <form id="form-cat-setup" class="space-y-4 pt-2">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-end">
+              <div class="space-y-2">
+                <label for="select-cat-profile" class="block text-sm font-semibold text-slate-800">
+                  1. Mode &amp; Profil Simulasi CAT
+                </label>
+                <select id="select-cat-profile" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none">
+                  <option value="auto">Otomatis (Random CAT 110 Soal jika tersedia, atau Proporsional)</option>
+                  <option value="fixed-cat">Fixed CAT — Paket Tetap 1–10 (110 Soal · Tanpa Tumpang Tindih)</option>
+                  <option value="random-cat">Random CAT — Acak 110 Soal (30 TWK / 35 TIU / 45 TKP)</option>
+                  <option value="proportional-cat">Simulasi Proporsional / Uji Teknis (Semua Soal Kisi-Kisi Tersedia)</option>
+                </select>
+              </div>
+
+              <div class="space-y-2">
+                <label for="input-cat-duration" class="block text-sm font-semibold text-slate-800">
+                  2. Durasi Ujian (Menit)
+                </label>
+                <input id="input-cat-duration" type="number" min="1" max="180" value="10" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono text-slate-900 focus:border-slate-900 focus:outline-none">
+                <p class="text-xs text-slate-500">Standar penuh 110 soal: 100 menit. Dapat disesuaikan untuk simulasi mini.</p>
+              </div>
+
+              <div>
+                <button id="btn-start-cat-exam" type="submit" disabled class="w-full py-3 px-5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer">
+                  Mulai Simulasi CAT Sekarang
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center pt-1">
+              <div id="cat-fixed-package-wrapper" class="hidden space-y-1.5">
+                <label for="select-cat-fixed-package" class="block text-xs font-semibold text-slate-700">
+                  Pilih Paket Fixed CAT (1–10)
+                </label>
+                <select id="select-cat-fixed-package" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-slate-900 focus:outline-none"></select>
+              </div>
+
+              <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 select-none cursor-pointer">
+                <input id="checkbox-cat-prefer-unseen" type="checkbox" checked class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
+                <span>Prioritaskan soal yang belum pernah dikerjakan (Random CAT; soal ulang akan diumumkan secara transparan jika tidak terhindarkan)</span>
+              </label>
+            </div>
+          </form>
+        </div>
+
+        <!-- Historical CAT Exam Results -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
+          <div class="border-b border-slate-200 pb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Riwayat Hasil Simulasi CAT</h3>
+              <p class="text-xs sm:text-sm text-slate-500">Klik "Lihat Pembahasan" pada riwayat mana pun untuk meninjau skor dan kunci jawaban lengkap.</p>
+            </div>
+            <span id="cat-history-count" class="text-xs font-mono px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-200">0 Sesi</span>
+          </div>
+          <div id="cat-history-empty" class="py-8 text-center text-sm text-slate-500">
+            Belum ada riwayat simulasi CAT yang selesai pada mode aktif ini.
+          </div>
+          <div id="cat-history-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- SUBVIEW B: ACTIVE CAT EXAM RUNNER -->
+      <div id="cat-subview-runner" class="hidden space-y-6">
+        <!-- Sticky CAT Timer & Progress Strip -->
+        <div class="bg-slate-900 text-white rounded-xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider bg-indigo-600 text-white">
+              UJIAN CAT BERLANGSUNG
+            </span>
+            <span id="cat-runner-progress" class="text-sm font-mono text-slate-200">
+              Soal 1 / 5 · Dijawab: 0 · Ragu-Ragu: 0
+            </span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-right">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400">Sisa Waktu</div>
+              <div id="cat-runner-timer" class="text-xl sm:text-2xl font-mono font-bold text-amber-300 tracking-wider">
+                10:00
+              </div>
+            </div>
+            <button id="btn-cat-submit-exam" type="button" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer">
+              Kumpulkan &amp; Selesai
+            </button>
+          </div>
+        </div>
+
+        <!-- Random/Fixed CAT Previously Attempted Question Disclosure Banner -->
+        <div id="cat-disclosure-banner" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left 8 Columns: Active Exam Question -->
+          <div class="lg:col-span-8 min-w-0 bg-white rounded-xl border border-slate-200 p-5 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="cat-q-number" class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-slate-900 text-white">No. 1</span>
+                <span id="cat-q-category" class="px-2.5 py-1 rounded text-xs font-bold uppercase bg-indigo-100 text-indigo-900">TWK</span>
+                <span id="cat-q-subcategory" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700">nasionalisme</span>
+              </div>
+              <button id="btn-cat-toggle-flag" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs sm:text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900">
+                <span id="cat-flag-icon" aria-hidden="true">⚑</span>
+                <span id="cat-flag-label">Tandai Ragu-Ragu</span>
+              </button>
+            </div>
+
+            <div id="cat-q-stem" class="text-base sm:text-lg text-slate-900 leading-relaxed font-medium whitespace-pre-line break-words"></div>
+            <div id="cat-q-math" class="hidden rounded-lg bg-slate-50 border border-slate-200 px-4 py-3 font-mono text-sm text-slate-800 overflow-x-auto"></div>
+            <div id="cat-q-table" class="hidden overflow-x-auto"></div>
+            <div id="cat-q-media-container" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4 flex flex-col items-center justify-center space-y-2.5 min-w-0 overflow-hidden">
+              <div id="cat-q-svg-wrapper" class="w-full max-w-full bg-white rounded-lg border border-slate-200 p-3 overflow-hidden flex items-center justify-center"></div>
+              <details id="cat-q-visual-desc-details" class="w-full text-xs text-slate-700 bg-white rounded-lg border border-slate-200 px-3 py-2">
+                <summary class="font-semibold text-slate-800 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900">
+                  Deskripsi Visual Soal (Tanpa Kunci Jawaban)
+                </summary>
+                <p id="cat-q-media-alt" class="mt-1.5 text-slate-600 leading-relaxed break-words"></p>
+              </details>
+            </div>
+
+            <!-- Options A-E (Immediate write-through save, no explanation revealed during exam) -->
+            <div id="cat-options-list" role="radiogroup" aria-label="Pilihan Jawaban Ujian CAT" class="space-y-3"></div>
+
+            <!-- CAT Navigation Controls -->
+            <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <button id="btn-cat-prev" type="button" class="px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold disabled:opacity-40 cursor-pointer">
+                  ← Sebelumnya
+                </button>
+                <button id="btn-cat-next" type="button" class="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold disabled:opacity-40 cursor-pointer">
+                  Berikutnya →
+                </button>
+              </div>
+              <button id="btn-cat-clear-answer" type="button" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-rose-50 hover:text-rose-800 hover:border-rose-300 text-slate-600 text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+                Hapus Pilihan Jawaban
+              </button>
+            </div>
+          </div>
+
+          <!-- Right 4 Columns: 3-State CAT Question Navigation Palette -->
+          <aside class="lg:col-span-4 space-y-4">
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">Palet Navigasi Soal CAT</h3>
+                <span id="cat-palette-ratio" class="text-xs font-mono font-semibold text-slate-600">0/0 Dijawab</span>
+              </div>
+              <div id="cat-question-palette" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2"></div>
+              <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600">
+                <div class="flex items-center gap-2">
+                  <span class="w-3.5 h-3.5 rounded bg-emerald-600 inline-block shrink-0"></span>
+                  <span>Dijawab</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-3.5 h-3.5 rounded bg-slate-200 border border-slate-300 inline-block shrink-0"></span>
+                  <span>Belum Dijawab</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block shrink-0"></span>
+                  <span>Ragu-Ragu (Flag)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-3.5 h-3.5 rounded ring-2 ring-slate-900 bg-white inline-block shrink-0"></span>
+                  <span>Nomor Aktif</span>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-600 leading-relaxed">
+              <strong>Penyimpanan Otomatis:</strong> Setiap pilihan jawaban yang Anda klik langsung ditulis ke penyimpanan lokal peramban (<code class="font-mono">IndexedDB</code>). Pembahasan dan kunci jawaban baru dibuka setelah ujian dikumpulkan atau waktu berakhir otomatis.
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- SUBVIEW C: POST-EXAM SCORE BREAKDOWN & UNLOCKED REVIEW -->
+      <div id="cat-subview-review" class="hidden space-y-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="cat-review-pass-badge" class="px-3 py-1 rounded text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-900">
+                  LULUS AMBANG BATAS
+                </span>
+                <span id="cat-review-submit-type" class="px-2.5 py-1 rounded text-xs font-mono bg-slate-100 text-slate-700">
+                  Dikumpulkan Manual
+                </span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Hasil &amp; Pembahasan Simulasi CAT SKD</h2>
+              <p id="cat-review-meta" class="text-sm text-slate-500 mt-0.5"></p>
+            </div>
+            <button id="btn-cat-back-to-setup" type="button" class="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer">
+              Kembali ke Menu Simulasi CAT
+            </button>
+          </div>
+
+          <!-- Score Breakdown Cards (TWK, TIU, TKP, Total) -->
+          <div id="cat-review-score-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+          <div class="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-950">
+            <strong>Catatan Konfigurasi Provisional:</strong> Evaluasi nilai ambang batas (Passing Grade) mengacu pada konfigurasi provisional KepmenPANRB No. 321/2024 (TWK 65 · TIU 80 · TKP 166 untuk 110 soal; diskalakan secara proporsional pada simulasi mini/uji teknis).
+          </div>
+
+          <!-- Unlocked Full Review Per Question -->
+          <div class="space-y-4">
+            <h3 class="text-base font-bold text-slate-900">Pembahasan Lengkap per Nomor Soal</h3>
+            <div id="cat-review-items-list" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 9: SYSTEM INFORMATION (TECHNICAL & ARCHITECTURAL METADATA)     -->
+    <!-- =================================================================== -->
+    <section id="view-system-info" class="view-section hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
+        <div class="border-b border-slate-200 pb-5">
+          <span class="px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+            Informasi Teknis, Diagnostik &amp; Regulasi
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Informasi Sistem, Diagnostik Penyimpanan &amp; Dasar Regulasi</h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-1">
+            Halaman ini merangkum konfigurasi regulasi SKD, diagnostik langsung penyimpanan lokal peramban, peta ekspansi bank soal, serta keterbatasan penyimpanan lokal.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="rounded-xl border border-slate-200 p-5 space-y-3 bg-slate-50/60">
+            <h3 class="text-base font-bold text-slate-900">1. Status Konfigurasi Regulasi SKD CPNS</h3>
+            <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside leading-relaxed">
+              <li><strong>Dasar Kisi-Kisi Terverifikasi:</strong> <strong>KepmenPANRB No. 674 Tahun 2026</strong> (JDIH MENPAN PDF) — TWK 30 soal, TIU 35 soal, TKP 45 soal; durasi 100 menit; ambang batas umum TWK 65 · TIU 80 · TKP 166.</li>
+              <li><strong>Status Surat BKN 7758:</strong> Jadwal teknis pelaksanaan pada Surat BKN 7758 masih berstatus <em>provisional</em> sampai PDF langsung diverifikasi.</li>
+              <li><strong>Disclaimer Konten &amp; Bobot TKP:</strong> Seluruh soal merupakan <strong>soal latihan sesuai kisi-kisi SKD</strong> (bukan naskah asli BKN). Bobot TKP 1–5 merupakan bobot latihan buatan AI dan bukan kunci penskoran resmi BKN.</li>
+              <li><strong>Pemisahan Latihan Tambahan:</strong> Soal non-kisi resmi (seperti <em>Verbal Analogi</em> dan 5 subkategori spasial pengayaan) dipisahkan pada jalur <em>Latihan Tambahan</em> dan dikecualikan secara mutlak dari Simulasi CAT.</li>
+              <li><strong>Sifat Publik Situs Statis:</strong> Aplikasi ini dihosting secara statis tanpa backend (GitHub Pages). Kode aplikasi dan data paket soal rilis yang disajikan secara publik tetap dapat diinspeksi oleh pengunjung melalui peramban; seluruh hak cipta kode &amp; konten asli KisiLatih tetap <em>All Rights Reserved</em>.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-5 space-y-3 bg-slate-50/60">
+            <h3 class="text-base font-bold text-slate-900">2. Isolasi Penyimpanan Lokal &amp; Cadangan progres</h3>
+            <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside leading-relaxed">
+              <li><strong>Mode Aktif Saat Ini:</strong> <span id="sysinfo-active-mode-label" class="font-semibold text-slate-900">Mode Belajar Pribadi</span></li>
+              <li><strong>Basis Data Mode Belajar Pribadi:</strong> <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border">kisilatih_db</code></li>
+              <li><strong>Basis Data Mode Uji Teknis:</strong> <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border">kisilatih-test</code></li>
+              <li><strong>Cadangan progres.</strong> Unduh cadangan sebelum berpindah perangkat atau alamat situs.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-5 space-y-3 bg-slate-50/60">
+            <h3 class="text-base font-bold text-slate-900">3. Kebijakan Kurasi &amp; Cetak Biru 1.301 Soal</h3>
+            <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside leading-relaxed">
+              <li>Hanya soal berstatus <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border">"released"</code> yang masuk ke latihan &amp; simulasi CAT. Semua soal draf baru dimulai dari <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border">"draft"</code> hingga lulus audit independen &amp; persetujuan Product Owner.</li>
+              <li><strong>Target Bank Utama Kisi-Kisi (1.100 Soal):</strong> 300 TWK · 350 TIU (120 Verbal, 120 Numerik, 110 Figural) · 450 TKP — setara 10 paket CAT penuh.</li>
+              <li><strong>Target Latihan Tambahan (201 Soal):</strong> 200 Spasial (Rotasi Objek 50, Rotasi Kubus 40, Jaring Kubus 50, Rakitan Gambar 40, Refleksi Cermin 20) + 1 Verbal Analogi eksisting.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-5 space-y-3 bg-slate-50/60">
+            <h3 class="text-base font-bold text-slate-900">4. Status Kesiapan Bank Aktif terhadap Target Ekspansi</h3>
+            <div id="sysinfo-expansion-list" class="space-y-2 text-xs text-slate-700">
+              Memuat ringkasan ekspansi...
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Browser Persistence Diagnostics Panel (Priority D) -->
+        <div class="rounded-xl border-2 border-slate-300 bg-slate-50 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">5. Diagnostik Penyimpanan Peramban Langsung (IndexedDB &amp; localStorage)</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                Verifikasi apakah peramban Anda saat ini berhasil melakukan transaksi baca-tulis permanen pada <code class="font-mono">localStorage</code>, <code class="font-mono">kisilatih_db</code>, dan <code class="font-mono">kisilatih-test</code>.
+              </p>
+            </div>
+            <button id="btn-run-storage-diagnostics" type="button" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+              Jalankan Diagnostik Penyimpanan
+            </button>
+          </div>
+          <div id="storage-diagnostics-output" class="rounded-lg bg-white border border-slate-200 p-4 text-xs font-mono text-slate-700 whitespace-pre-wrap">
+            Klik "Jalankan Diagnostik Penyimpanan" untuk memeriksa status baca-tulis peramban saat ini.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-5 px-4 sm:px-6 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <strong class="text-slate-700">KisiLatih</strong> — Aplikasi Latihan Mandiri SKD CPNS (Berjalan 100% Lokal di Peramban Anda)
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="footer-env-indicator" class="font-mono text-slate-600">Lingkungan: Mode Belajar Pribadi</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/js/app.js"></script>
+</body>
+</html>
