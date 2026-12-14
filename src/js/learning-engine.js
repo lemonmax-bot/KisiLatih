@@ -1131,14 +1131,15 @@ export function createLearningModeController(params) {
         ? drillConfig.startedAtMs
         : Date.now();
 
-    const timerEnabled = drillConfig.timerMode === 'timed';
-    const durationMinutes = timerEnabled
+    const proportional = drillConfig.timerMode === 'pace';
+    const timerEnabled = proportional || drillConfig.timerMode === 'timed';
+    const durationMinutes = proportional ? Math.round(6000 * selectedQuestions.length / 110) / 60 : timerEnabled
       ? typeof drillConfig.durationMinutes === 'number' && drillConfig.durationMinutes > 0
         ? drillConfig.durationMinutes
         : Math.max(5, selectedQuestions.length * 1)
       : null;
 
-    const durationMs = timerEnabled ? durationMinutes * 60 * 1000 : null;
+    const durationMs = timerEnabled ? Math.round(durationMinutes * 60 * 1000) : null;
     const deadlineTimestamp = timerEnabled ? startedAtMs + durationMs : null;
 
     const sessionRecord = await createSession(
@@ -1288,7 +1289,22 @@ export function createLearningModeController(params) {
    *
    * @param {string} [questionId] Defaults to current question in activeDrill
    */
-  function getQuestionViewState(questionId) {
+  function currentDrill(){ return activeDrill }
+  async function reviewFinishedDrill(id){
+    const found=await getSession(id,{dbName:effectiveDbName})
+    const session=found?.session
+    if(session?.mode!=='learning'||!['submitted','auto_submitted','completed'].includes(session.status))
+      throw new Error('Pembahasan tersedia setelah sesi latihan selesai.')
+    const questions=session.question_snapshot
+    const saved={session,questions,bookmarkedQuestionIds:new Set(),draftOptionsByQuestionId:new Map(),
+      confirmedAttemptsByQuestionId:new Map(found.attempts.filter(a=>a.option_id).map(a=>[a.question_id,a]))}
+    const {items,optimalCount,totalScore,maxPossibleScore}=buildDrillItemsSummary(saved)
+    const views=new Map(questions.map(q=>[q.id,getQuestionViewState(q.id,saved)]))
+    return {views,summary:{session_id:id,status:session.status,completed_at:session.completed_at||session.submitted_at,
+      total_questions:questions.length,confirmed_count:items.filter(a=>a.confirmed).length,
+      optimal_count:optimalCount,total_score:totalScore,max_possible_score:maxPossibleScore,items}}
+  }
+  function getQuestionViewState(questionId, activeDrill = currentDrill()) {
     if (!activeDrill) {
       throw new Error('getQuestionViewState error: no active learning drill session.');
     }
@@ -1465,7 +1481,7 @@ export function createLearningModeController(params) {
     return res;
   }
 
-  function buildDrillItemsSummary() {
+  function buildDrillItemsSummary(activeDrill = currentDrill()) {
     if (!activeDrill) return { items: [], optimalCount: 0, totalScore: 0, maxPossibleScore: 0 };
     let optimalCount = 0;
     let totalScore = 0;
@@ -1690,6 +1706,10 @@ export function createLearningModeController(params) {
       bookmarks,
       released_questions_count: allReleased.length,
       total_attempts: filteredAttempts.length,
+      daily_activity: filteredAttempts.map(a => ({
+        at: a.answered_at, seconds: a.time_spent_seconds, correct: a.is_correct,
+        category: questionBank.getById(a.question_id)?.category
+      })),
       unique_first_attempts_count: uniqueFirstAttempts.size,
       active_error_bank_count: stats.active_errors.length,
       completed_learning_sessions_count: completedLearningSessions.length,
@@ -1816,6 +1836,7 @@ export function createLearningModeController(params) {
     toggleQuestionBookmark,
     getDrillSummaryState,
     finishLearningDrill,
+    reviewFinishedDrill,
     getLearningAnalytics,
     getErrorBankItems,
     getBookmarkedQuestions,

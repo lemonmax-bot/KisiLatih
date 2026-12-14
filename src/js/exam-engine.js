@@ -686,7 +686,13 @@ export function createExamModeController({
       const useFull110 =
         isFull110Request || (simulationProfile === 'auto' && availability.full_110_ready);
 
-      const targetCounts = useFull110
+      const mini = simulationProfile === 'mini-cat';
+      if (mini) {
+        if (byCategory.TWK.length < 3 || byCategory.TIU.length < 3 || byCategory.TKP.length < 5)
+          throw new Error('Mini CAT membutuhkan 3 TWK, 3 TIU dan 5 TKP.');
+        durationMinutes = 10;
+      }
+      const targetCounts = mini ? {TWK:3, TIU:3, TKP:5} : useFull110
         ? {
             TWK: OFFICIAL_SUBTEST_TARGETS.TWK.count,
             TIU: OFFICIAL_SUBTEST_TARGETS.TIU.count,
@@ -717,13 +723,13 @@ export function createExamModeController({
         seed !== undefined ? seed + 3 : undefined
       );
 
-      resolvedProfile =
+      resolvedProfile = mini ? "mini-cat" :
         simulationProfile === 'random-cat'
           ? 'random-cat'
           : useFull110
             ? 'full-skd-110'
             : 'proportional-cat';
-      packId =
+      packId = mini ? "skd-mini-11" :
         resolvedProfile === 'random-cat'
           ? 'skd-cat-random-110'
           : useFull110
@@ -753,7 +759,7 @@ export function createExamModeController({
 
     const previouslyAttemptedDisclosure =
       previouslyAttemptedCount > 0
-        ? `Sesi ${resolvedProfile === 'fixed-cat' ? `Fixed CAT Paket ${fixedPackageNumber}` : 'Random CAT'} ini menyertakan ${previouslyAttemptedCount} soal yang pernah Anda kerjakan sebelumnya (${unseenCount} soal belum pernah dikerjakan + ${previouslyAttemptedCount} soal pernah dikerjakan).`
+        ? `Sesi ${resolvedProfile === 'fixed-cat' ? `Fixed CAT Paket ${fixedPackageNumber}` : resolvedProfile === 'mini-cat' ? 'Mini CAT' : 'Random CAT'} ini menyertakan ${previouslyAttemptedCount} soal yang pernah Anda kerjakan sebelumnya (${unseenCount} soal belum pernah dikerjakan + ${previouslyAttemptedCount} soal pernah dikerjakan).`
         : null;
 
     const catMetadata = {

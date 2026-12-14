@@ -1,3 +1,4 @@
+import {changePage, dashboard, bindDesign} from './design.js';
 /**
  * KisiLatih — Browser Application Controller (Revision 7: UAT Remediation)
  *
@@ -224,6 +225,8 @@ function hideStatusBanner() {
 
 function switchView(viewName) {
   currentViewName = viewName;
+  changePage(viewName);
+  if (viewName !== 'drill-active') document.getElementById('clock-strip').hidden = true;
   const sections = document.querySelectorAll('.view-section');
   for (const sec of sections) {
     if (sec.id === `view-${viewName}`) {
@@ -459,6 +462,7 @@ async function renderHomeAndGlobalBadges() {
   const errorBankItems = await controller.getErrorBankItems({ status: 'active' });
   const bookmarks = await controller.getBookmarkedQuestions();
 
+  dashboard(analytics, bank, isTestMode);
   // Update Top Nav Badges
   const ebBadge = document.getElementById('nav-badge-error-bank');
   const bmBadge = document.getElementById('nav-badge-bookmarks');
@@ -688,6 +692,7 @@ async function updateDrillSetupAvailability() {
   }
 
   const actualRunCount = Math.min(requestedCount, availableCount);
+  previewClock(actualRunCount);
 
   if (requestedBadgeEl) requestedBadgeEl.textContent = `${requestedCount} soal`;
   if (availableBadgeEl) availableBadgeEl.textContent = `${availableCount} soal`;
@@ -754,8 +759,9 @@ async function startDrillFromFilter(filterOverride = null) {
       category,
       subcategory,
       difficulty,
-      requestedCount,
-      order
+      requestedCount, order,
+      timerMode: filterOverride ? 'untimed' : ({custom:'timed',pace:'pace'}[document.getElementById('pace').value] || 'untimed'),
+      durationMinutes: Number(document.getElementById('minutes').value)
     });
     hideStatusBanner();
     switchView('drill-active');
@@ -777,6 +783,8 @@ async function renderActiveDrillQuestion() {
   const progressLabel = document.getElementById('drill-progress-label');
   const summaryState = controller.getDrillSummaryState();
 
+  armClock(controller, summaryState);
+  if (summaryState?.is_expired) return;
   if (sourceBadge && summaryState) {
     const src = summaryState.drill_filter?.source;
     sourceBadge.textContent =
@@ -1317,8 +1325,11 @@ async function handleConfirmCurrentAnswer() {
   }
 }
 
-async function handleFinishDrillSession() {
-  const controller = isolatedEnv.getActiveController();
+const finishing = new WeakSet();
+async function handleFinishDrillSession(controllerArg) {
+  const controller = controllerArg?.getDrillSummaryState ? controllerArg : isolatedEnv.getActiveController();
+  if (finishing.has(controller)) return;
+  finishing.add(controller);
   try {
     const views = new Map();
     for (const id of controller.getDrillSummaryState()?.question_ids || []) {
@@ -1326,12 +1337,17 @@ async function handleFinishDrillSession() {
       catch (err) { console.warn('Pratinjau soal tidak tersedia', id, err); }
     }
     const finalSummary = await controller.finishLearningDrill();
+    clearInterval(drillClocks.get(controller));
+    if (controller !== isolatedEnv.getActiveController() || currentViewName !== 'drill-active') {
+      await refreshAllViews();
+      return;
+    }
     renderDrillSummaryView(finalSummary, views);
     switchView('drill-summary');
     await refreshAllViews();
   } catch (err) {
     showStatusBanner(err.message, 'error');
-  }
+  } finally { finishing.delete(controller); }
 }
 
 // ============================================================================
@@ -1349,7 +1365,7 @@ function renderDrillSummaryView(summary, views = new Map()) {
   const listEl = document.getElementById('summary-items-list');
 
   if (metaEl) {
-    metaEl.textContent = `ID Sesi: ${summary.session_id} · Diselesaikan pada ${new Date(summary.completed_at || Date.now()).toLocaleString('id-ID')}`;
+    metaEl.textContent = (summary.status === 'auto_submitted' ? 'Waktu habis · ' : '') + `ID Sesi: ${summary.session_id} · Diselesaikan pada ${new Date(summary.completed_at || Date.now()).toLocaleString('id-ID')}`;
   }
   if (confirmedEl) {
     confirmedEl.textContent = `${summary.confirmed_count} / ${summary.total_questions}`;
@@ -1426,6 +1442,19 @@ function renderDrillSummaryView(summary, views = new Map()) {
       if (q?.media?.svg) mediaBlock(card, q.media.svg, q.media.alt);
       if (q) appendReviewChoices(card, q, item.confirmed ? item.selected_option_id : null);
       card.appendChild(expText);
+      if(q?.fast_method || q?.explanation_steps?.length){
+        const details=document.createElement('details'), label=document.createElement('summary')
+        label.textContent='Cara cepat dan langkah pembahasan'
+        label.className='v-review'
+        details.append(label)
+        for(const line of [q.fast_method,...(q.explanation_steps||[])].filter(Boolean)){
+          const part=document.createElement('p')
+          part.className='text-sm mt-2'
+          part.textContent=line
+          details.append(part)
+        }
+        card.append(details)
+      }
       const fb = view?.immediate_feedback;
       if (item.confirmed && fb?.figure_explanation_svg) {
         mediaBlock(card, fb.figure_explanation_svg, fb.figure_explanation || 'Visual pembahasan');
@@ -1720,6 +1749,20 @@ async function renderAnalyticsView() {
 
         row.appendChild(leftInfo);
         row.appendChild(rightPill);
+        if(sess.status==='completed'){
+          const review=document.createElement('button')
+          review.textContent='Lihat pembahasan →'
+          review.className='v-review'
+          review.onclick=async()=>{
+            try{
+              const {summary,views}=await controller.reviewFinishedDrill(sess.session_id)
+              if(controller!==isolatedEnv.getActiveController()||currentViewName!=='analytics')return
+              renderDrillSummaryView(summary,views)
+              switchView('drill-summary')
+            }catch(e){showStatusBanner(e.message,'error')}
+          }
+          row.append(review)
+        }
         historyListEl.appendChild(row);
       }
     }
@@ -2155,8 +2198,24 @@ async function renderExamModeView() {
   }
   if (durationInput && !examCtrl.hasActiveExam()) {
     durationInput.value = String(avail.recommended_simulation.default_duration_minutes || 10);
+    durationInput.hidden = avail.full_110_ready;
+    durationInput.disabled = avail.full_110_ready;
+    document.getElementById('cat-standard').hidden = !avail.full_110_ready;
+    document.getElementById('duration-label').htmlFor = avail.full_110_ready ? 'cat-standard' : 'input-cat-duration';
   }
 
+  if (profileSelectEl && !examCtrl.hasActiveExam()) {
+    const miniOption = profileSelectEl.querySelector('[value="mini-cat"]');
+    miniOption.disabled = avail.available_counts.TWK < 3 || avail.available_counts.TIU < 3 || avail.available_counts.TKP < 5;
+    if (miniOption.disabled && profileSelectEl.value === 'mini-cat') profileSelectEl.value='auto';
+    profileSelectEl.onchange = () => {
+      const mini = profileSelectEl.value === 'mini-cat';
+      durationInput.hidden = durationInput.disabled = mini || avail.full_110_ready;
+      document.getElementById('cat-standard').hidden = mini || !avail.full_110_ready;
+      document.getElementById('mini-note').hidden = !mini;
+    };
+    profileSelectEl.onchange();
+  }
   await renderCatExamHistoryList();
 
   if (examCtrl.hasActiveExam()) {
@@ -2545,7 +2604,7 @@ async function handleStartCatExam(e) {
   const fixedPkgEl = document.getElementById('select-cat-fixed-package');
   const preferUnseenEl = document.getElementById('checkbox-cat-prefer-unseen');
   const profile = profileEl ? profileEl.value : 'auto';
-  const durationMinutes = Math.max(1, parseInt(durationEl?.value || '10', 10) || 10);
+  const durationMinutes = durationEl?.disabled ? Number(document.getElementById('cat-standard').value) : Math.max(1, parseInt(durationEl?.value || '10', 10) || 10);
   const packageNumber = parseInt(fixedPkgEl?.value || '1', 10) || 1;
   const preferUnseen = preferUnseenEl ? Boolean(preferUnseenEl.checked) : true;
 
@@ -2657,6 +2716,7 @@ async function refreshAllViews() {
 function bindGlobalEvents() {
   if (eventsAlreadyBound) return;
   eventsAlreadyBound = true;
+  bindDesign();
 
   // Navigation Tabs
   document.querySelectorAll('.nav-tab').forEach((btn) => {
@@ -2781,6 +2841,7 @@ function bindGlobalEvents() {
     }
   );
 
+  for (const name of ['pace','minutes']) document.getElementById(name).addEventListener('input', updateDrillSetupAvailability);
   document.getElementById('form-drill-setup')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     await startDrillFromFilter();
@@ -3160,4 +3221,41 @@ function appendReviewChoices(card, q, selected) {
     choices.append(row);
   }
   card.append(choices);
+}
+
+function clockText(seconds) {
+  return [Math.floor(seconds/3600), Math.floor(seconds/60)%60, seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+function previewClock(count) {
+  const mode = document.getElementById('pace').value;
+  const input = document.getElementById('minutes');
+  input.disabled = document.getElementById('custom-box').hidden = mode !== 'custom';
+  const seconds = mode === 'pace' ? Math.round(count*6000/110) : Number(input.value)*60;
+  document.getElementById('pace-preview').textContent = mode === 'off' || !count || !input.validity.valid ? '' : count+' soal · '+clockText(seconds);
+  document.getElementById('pace-note').textContent = mode === 'off' ? 'Pelajari pembahasan tanpa batas waktu.' :
+    'Satu timer untuk seluruh soal terpilih. Waktu tetap berjalan saat membaca pembahasan atau menutup tab. Saat habis, hanya jawaban terkonfirmasi yang dihitung.';
+}
+const drillClocks = new WeakMap();
+function armClock(controller, state) {
+  clearInterval(drillClocks.get(controller));
+  const strip = document.getElementById('clock-strip');
+  strip.hidden = !state?.timer_enabled;
+  if (strip.hidden) return;
+  const deadline = state.deadline_timestamp;
+  const tick = () => {
+    const left = Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    if (controller === isolatedEnv.getActiveController() && currentViewName === 'drill-active') {
+      document.getElementById('drill-clock').textContent = clockText(left);
+      strip.style.background = left<=60 ? '#9f1239' : '#10233e';
+      const message = left<=60 ? ' · Menit terakhir' : '';
+      const alert = document.getElementById('pace-alert');
+      if (alert.textContent !== message) alert.textContent = message;
+    }
+    if (left === 0) {
+      clearInterval(drillClocks.get(controller));
+      if (controller.getDrillSummaryState()?.session_id === state.session_id) void handleFinishDrillSession(controller);
+    }
+  };
+  drillClocks.set(controller,setInterval(tick,250));
+  tick();
 }
