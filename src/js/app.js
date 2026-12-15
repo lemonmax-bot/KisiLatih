@@ -271,8 +271,8 @@ function formatMasteryBadgeStyle(bandKey) {
 }
 
 function formatDifficultyLabel(difficulty) {
-  if (difficulty === 'easy') return 'Mudah';
-  if (difficulty === 'hard') return 'Sulit';
+  if ([1,2,'easy'].includes(difficulty)) return 'Mudah';
+  if ([4,5,'hard'].includes(difficulty)) return 'Sulit';
   return 'Sedang';
 }
 
@@ -653,7 +653,7 @@ async function updateDrillSetupAvailability() {
     });
     availableCount = ebItems.filter((item) => {
       if (!item.question) return false;
-      if (difficulty && item.question.difficulty !== difficulty) return false;
+      if (difficulty && formatDifficultyLabel(item.question.difficulty) !== formatDifficultyLabel(difficulty)) return false;
       return true;
     }).length;
   } else if (source === 'bookmark') {
@@ -662,7 +662,7 @@ async function updateDrillSetupAvailability() {
       if (!item.question) return false;
       if (category && item.question.category !== category) return false;
       if (subcategory && item.question.subcategory !== subcategory) return false;
-      if (difficulty && item.question.difficulty !== difficulty) return false;
+      if (difficulty && formatDifficultyLabel(item.question.difficulty) !== formatDifficultyLabel(difficulty)) return false;
       return true;
     }).length;
   } else if (source === 'additional_practice') {
@@ -2128,7 +2128,7 @@ async function renderExamModeView() {
       fixedOpt.disabled = unlockedFixed === 0;
       fixedOpt.textContent =
         unlockedFixed > 0
-          ? `Fixed CAT — Paket Tetap 1–10 (${unlockedFixed}/10 paket terbuka · 110 Soal)`
+          ? `Fixed CAT — ${unlockedFixed} paket tersedia · 110 soal per paket`
           : 'Fixed CAT — Paket Tetap 1–10 (Terkunci · butuh minimal 30 TWK / 35 TIU / 45 TKP rilis)';
     }
     if (randomOpt) {
@@ -3117,8 +3117,11 @@ export async function initKisiLatihApp() {
       }
     }
     // Non-destructively auto-load any approved released packs listed in src/data/questions/release-manifest.json
-    await loadStaticApprovedReleasePacks();
+    const release = await loadStaticApprovedReleasePacks();
     await refreshAllViews();
+    if (!release || release.errors.length || release.packs_loaded < 2) {
+      showStatusBanner('Pembaruan bank V10.1 belum lengkap. Data tersimpan tetap tersedia. Periksa koneksi dan muat ulang halaman. Jangan hapus data situs.', 'warning');
+    }
   } catch (err) {
     showStatusBanner(`Gagal menginisialisasi penyimpanan lokal: ${err.message}`, 'error');
   }

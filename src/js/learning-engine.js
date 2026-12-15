@@ -1002,12 +1002,13 @@ export function createLearningModeController(params) {
       filterConfig.category && filterConfig.category !== 'ALL' ? filterConfig.category : null;
     const subcategory = filterConfig.subcategory || null;
     const difficulty =
-      typeof filterConfig.difficulty === 'number' ? filterConfig.difficulty : null;
+      typeof filterConfig.difficulty === 'number' || ['easy','medium','hard'].includes(filterConfig.difficulty) ? filterConfig.difficulty : null;
 
     // Base candidate pool MUST ONLY contain status === 'released'
     let pool = [];
     if (source === 'additional') {
       pool = questionBank.getAdditionalPracticeBankQuestions({
+        category: category || undefined,
         subcategory: subcategory || undefined,
         difficulty: difficulty || undefined
       });

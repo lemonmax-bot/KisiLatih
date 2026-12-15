@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "manifest_version": "v8",
+  "manifest_version": "v10.1",
   "status": "released",
-  "updated_at": "2026-12-13",
+  "updated_at": "2026-12-14",
   "batch_1_target": {
     "total": 131,
     "official_main_total": 110,
@@ -13,8 +13,8 @@
     "additional_verbal": 1
   },
   "released_summary": {
-    "packs_count": 1,
-    "total_questions": 131,
+    "packs_count": 2,
+    "total_questions": 281,
     "batch_1_complete": true
   },
   "policy": "Only independently audited and explicitly Product-Owner-approved released packs (status='released') may be listed in 'packs'. Zero released packs do not satisfy Batch 1 acceptance (--require-batch1). All pack paths must remain strictly inside src/data/questions/.",
@@ -27,6 +27,15 @@
       "question_count": 131,
       "approved_by": "KisiLatih Product Owner",
       "approved_at": "2026-12-13"
+    },
+    {
+      "pack_id": "kisilatih-v10-1-batch2",
+      "pack_version": 6,
+      "release_version": "v10.1",
+      "path": "batch2.json",
+      "question_count": 150,
+      "approved_by": "KisiLatih Product Owner",
+      "approved_at": "2026-12-14"
     }
   ]
 }
